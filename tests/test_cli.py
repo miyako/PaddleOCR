@@ -115,7 +115,19 @@ class Server:
         self.drain.start()
         self.watchdog = threading.Timer(300, self.process.kill)
         self.watchdog.start()
-        self.ready = self.read()
+        try:
+            self.ready = self.read()
+        except BaseException as error:
+            # A process left running keeps its executable locked on Windows.
+            self.process.kill()
+            self.process.wait(60)
+            self.watchdog.cancel()
+            self.drain.join(10)
+            for stream in (self.process.stdin, self.process.stdout, self.process.stderr):
+                stream.close()
+            if self.stderr:
+                raise AssertionError(f"{error}: {self.stderr!r}") from error
+            raise
 
     def _drain(self):
         self.stderr = self.process.stderr.read()

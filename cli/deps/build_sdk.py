@@ -60,6 +60,11 @@ pool2d relu reshape scale shadow_feed shadow_output shape shape64 sigmoid slice 
 swish transfer_layout transpose unsqueeze
 """.split()
 
+# oneDNN (Windows) only: the executor converts layouts by itself, and the fusion
+# passes create a biased transposed convolution and fold batch normalization
+# into convolution weights by running this arithmetic. No model names them.
+ONEDNN_KERNELS = "conv2d_transpose_bias divide onednn_to_paddle_layout sqrt subtract".split()
+
 OPENCV_OPTIONS = {
     "CMAKE_BUILD_TYPE": "Release", "BUILD_LIST": "core,imgproc,imgcodecs", "BUILD_SHARED_LIBS": "OFF",
     "BUILD_WITH_STATIC_CRT": "ON", "CV_TRACE": "OFF",
@@ -201,7 +206,8 @@ def kernel_list(source):
     """Registering a kernel is what keeps it linked; register only what can run."""
     names = set(KERNELS)
     if WINDOWS:
-        # Kernels introduced by the oneDNN fusion passes.
+        names.update(ONEDNN_KERNELS)
+        # Fused kernels, also introduced by those passes.
         for path in (source / "paddle/phi/kernels/fusion/onednn").glob("*.cc"):
             names.update(re.findall(r"PD_REGISTER_KERNEL\(\s*(\w+)", path.read_text(encoding="utf-8")))
     return ";".join(sorted(names))
