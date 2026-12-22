@@ -106,6 +106,8 @@ def intersection_over_union(first, second):
 
 
 class Server:
+    running = []
+
     def __init__(self, *arguments):
         self.process = subprocess.Popen(
             [str(executable), "serve", "--protocol", "stdio", "--model-dir", str(MODELS), *arguments],
@@ -115,19 +117,27 @@ class Server:
         self.drain.start()
         self.watchdog = threading.Timer(300, self.process.kill)
         self.watchdog.start()
+        self.running.append(self)
         try:
             self.ready = self.read()
         except BaseException as error:
-            # A process left running keeps its executable locked on Windows.
-            self.process.kill()
-            self.process.wait(60)
-            self.watchdog.cancel()
-            self.drain.join(10)
-            for stream in (self.process.stdin, self.process.stdout, self.process.stderr):
-                stream.close()
+            self.stop()
             if self.stderr:
                 raise AssertionError(f"{error}: {self.stderr!r}") from error
             raise
+
+    def stop(self):
+        """Kill: a process left running keeps its executable locked on Windows."""
+        self.running.remove(self)
+        self.process.kill()
+        self.process.wait(60)
+        self.watchdog.cancel()
+        self.drain.join(10)
+        for stream in (self.process.stdin, self.process.stdout, self.process.stderr):
+            try:
+                stream.close()
+            except OSError:
+                pass  # unsent input of a server that is gone
 
     def _drain(self):
         self.stderr = self.process.stderr.read()
@@ -158,6 +168,7 @@ class Server:
         self.drain.join(10)
         self.process.stdout.close()
         self.process.stderr.close()
+        self.running.remove(self)
         return code, rest
 
 
@@ -423,6 +434,10 @@ class OneShot(CliCase):
 
 @unittest.skipIf(STUB, "no inference on macOS x86_64")
 class ServerProtocol(CliCase):
+    def tearDown(self):
+        for server in list(Server.running):  # left behind by a failed test
+            server.stop()
+
     def test_golden_corpus(self):
         server = Server()
         self.assertEqual([server.ready[k] for k in ("protocol", "event", "model")], [1, "ready", "small"])

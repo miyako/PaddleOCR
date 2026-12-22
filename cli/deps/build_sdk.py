@@ -65,6 +65,12 @@ swish transfer_layout transpose unsqueeze
 # into convolution weights by running this arithmetic. No model names them.
 ONEDNN_KERNELS = "conv2d_transpose_bias divide onednn_to_paddle_layout sqrt subtract".split()
 
+# What the oneDNN kernels behind KERNELS and the fusion passes call.
+ONEDNN_PRIMITIVES = """
+BATCH_NORMALIZATION BINARY CONCAT CONVOLUTION DECONVOLUTION ELTWISE INNER_PRODUCT LAYER_NORMALIZATION MATMUL
+POOLING REDUCTION REORDER RESAMPLING SOFTMAX SUM
+""".split()
+
 OPENCV_OPTIONS = {
     "CMAKE_BUILD_TYPE": "Release", "BUILD_LIST": "core,imgproc,imgcodecs", "BUILD_SHARED_LIBS": "OFF",
     "BUILD_WITH_STATIC_CRT": "ON", "CV_TRACE": "OFF",
@@ -180,6 +186,16 @@ def patch_paddle(source):
                "    cc_library(\n      dynload_common static\n      SRCS ${DYNLOAD_COMMON_SRCS}\n      DEPS warpctc)\n",
                "    cc_library(\n      dynload_common static\n      SRCS ${DYNLOAD_COMMON_SRCS}\n      DEPS warpctc)\n"
                "    add_dependencies(dynload_common extern_dirent)\n")
+    # The oneDNN executor cannot read the scale of a resize, a list of doubles.
+    substitute(source / "paddle/fluid/framework/new_executor/instruction/onednn/onednn_instruction.cc",
+               '  } else if (attr_type_name == "pir::ArrayAttribute<pir::FloatAttribute>") {\n',
+               '  } else if (attr_type_name == "pir::ArrayAttribute<pir::DoubleAttribute>") {\n'
+               "    std::vector<double> vec_res;\n"
+               "    for (const auto& item : attr.dyn_cast<pir::ArrayAttribute>().AsVector()) {\n"
+               "      vec_res.push_back(item.dyn_cast<pir::DoubleAttribute>().data());\n"
+               "    }\n"
+               "    return vec_res;\n"
+               '  } else if (attr_type_name == "pir::ArrayAttribute<pir::FloatAttribute>") {\n')
     external = source / "cmake/external"
     substitute(external / "openblas.cmake", "-DBUILD_SHARED_LIBS=ON", "-DBUILD_SHARED_LIBS=OFF")
     onednn = external / "onednn.cmake"
@@ -191,7 +207,10 @@ def patch_paddle(source):
                "             -DDNNL_LIBRARY_TYPE=STATIC\n"
                "             -DDNNL_CPU_RUNTIME=SEQ\n"
                "             -DDNNL_GPU_RUNTIME=NONE\n"
-               "             -DONEDNN_BUILD_GRAPH=OFF\n")
+               "             -DONEDNN_BUILD_GRAPH=OFF\n"
+               # Training code and unused primitives would exceed the signing limit.
+               "             -DONEDNN_ENABLE_WORKLOAD=INFERENCE\n"
+               f"             -DONEDNN_ENABLE_PRIMITIVE={'$<SEMICOLON>'.join(ONEDNN_PRIMITIVES)}\n")
     substitute(onednn, 'set(BUILD_BYPRODUCTS_ARGS "")', "set(BUILD_BYPRODUCTS_ARGS ${ONEDNN_LIB})")
     text = onednn.read_text(encoding="utf-8")
     text, count = re.subn(r"if\(WIN32\)\n  set\(ONEDNN_SHARED_LIB .*?\nelse\(\)\n",
