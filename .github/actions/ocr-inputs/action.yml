@@ -41,7 +41,7 @@ runs:
         curl -fsSL --retry 3 -o "$folder/sccache.zip" \
           "https://github.com/mozilla/sccache/releases/download/v0.22.0/$name.zip"
         echo "4a66f4175d9492f1b8912113713a4656521f90b9b3cd0189e2ce0f5ccd16ce7d  $folder/sccache.zip" | sha256sum -c -
-        unzip -q "$folder/sccache.zip" -d "$folder/sccache"
+        python -m zipfile -e "$folder/sccache.zip" "$folder/sccache"
         test -f "$folder/sccache/$name/sccache.exe"
         cygpath -w "$folder/sccache/$name" >> "$GITHUB_PATH"
         echo "SCCACHE_DIR=D:/sccache" >> "$GITHUB_ENV"
