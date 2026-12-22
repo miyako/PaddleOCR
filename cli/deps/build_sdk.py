@@ -211,6 +211,11 @@ def patch_paddle(source):
                # Training code and unused primitives would exceed the signing limit.
                "             -DONEDNN_ENABLE_WORKLOAD=INFERENCE\n"
                f"             -DONEDNN_ENABLE_PRIMITIVE={'$<SEMICOLON>'.join(ONEDNN_PRIMITIVES)}\n")
+    # Upstream drops /O2 here, which leaves oneDNN unoptimized and much larger.
+    for flag in ("CFLAG_RELEASE", "CXXFLAG_RELEASE"):
+        variable = "CMAKE_" + flag.replace("FLAG", "_FLAGS")
+        substitute(onednn, f'string(REPLACE "/O2 " "" ONEDNN_{flag} "${{{variable}}}")',
+                   f'set(ONEDNN_{flag} "${{{variable}}}")')
     substitute(onednn, 'set(BUILD_BYPRODUCTS_ARGS "")', "set(BUILD_BYPRODUCTS_ARGS ${ONEDNN_LIB})")
     text = onednn.read_text(encoding="utf-8")
     text, count = re.subn(r"if\(WIN32\)\n  set\(ONEDNN_SHARED_LIB .*?\nelse\(\)\n",
