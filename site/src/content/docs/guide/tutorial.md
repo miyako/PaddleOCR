@@ -1,5 +1,5 @@
 ---
-title: Tutorial - receipts to CSV
+title: "Tutorial: receipts to CSV"
 description: Build a small 4D project that reads a folder of receipts and lists their totals.
 ---
 
@@ -13,7 +13,7 @@ You need 4D 20.7 or later and a project with [PaddleOCR installed](../install/).
 
 Save this sample as `lunch.png` in a new folder called `receipts` on your desktop.
 
-[![Japanese restaurant receipt with a total of 2,002 yen](/PaddleOCR/samples/lunch.png)](/PaddleOCR/samples/lunch.png)
+<a href="/PaddleOCR/samples/lunch.png" download><img src="/PaddleOCR/samples/lunch.png" width="288" height="360" alt="Japanese restaurant receipt with a total of 2,002 yen"></a>
 
 Create a method, paste this and run it:
 

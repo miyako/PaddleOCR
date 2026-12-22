@@ -24,7 +24,7 @@ export default defineConfig({
       sidebar: [
         { label: 'Overview', link: '/' },
         { label: 'Guide', items: ['guide/install', 'guide/tutorial', 'guide/recognize', 'guide/async', 'guide/models', 'guide/cli'] },
-        { label: 'Reference', items: ['reference/ocr', 'reference/design'] },
+        { label: 'Reference', items: ['reference/ocr', 'reference/process', 'reference/server', 'reference/design'] },
       ],
     }),
   ],
