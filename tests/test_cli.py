@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import subprocess
 import tempfile
@@ -63,6 +64,31 @@ def run(*arguments, stdin=b"", models=True, cwd=None):
     extra = ["--model-dir", str(MODELS)] if models else []
     return subprocess.run([str(executable), *map(os.fspath, arguments), *extra],
                           input=stdin, capture_output=True, timeout=120, cwd=cwd)
+
+
+def imported_libraries(path):
+    """DLL names in the import and delay-import tables of an x64 PE file."""
+    data = Path(path).read_bytes()
+    word = lambda offset, size=4: int.from_bytes(data[offset:offset + size], "little")
+    pe = word(0x3C)
+    if data[pe:pe + 4] != b"PE\0\0" or word(pe + 24, 2) != 0x20B:
+        raise ValueError("not an x64 PE file")
+    first = pe + 24 + word(pe + 20, 2)
+    sections = [(word(o + 12), word(o + 16), word(o + 20))
+                for o in range(first, first + 40 * word(pe + 6, 2), 40)]
+
+    def locate(address):
+        return next(address - start + raw for start, size, raw in sections if start <= address < start + size)
+
+    names = set()
+    for directory, size, field in ((1, 20, 12), (13, 32, 4)):
+        table = word(pe + 24 + 112 + 8 * directory)
+        entry = locate(table) if table else None
+        while entry is not None and word(entry + field):
+            name = locate(word(entry + field))
+            names.add(data[name:data.index(b"\0", name)].decode("ascii").lower())
+            entry += size
+    return names
 
 
 def intersection_over_union(first, second):
@@ -161,6 +187,21 @@ class Grammar(CliCase):
     def test_version(self):
         result = run("--version", models=False)
         self.assertEqual((result.returncode, result.stdout, result.stderr), (0, VERSION, b""))
+
+    def test_needs_only_the_operating_system(self):
+        """The inference engine and the C++ runtime are linked statically."""
+        if os.name == "nt":
+            system = re.compile(r"(kernel32|user32|gdi32|advapi32|shell32|shlwapi|ole32|oleaut32|ws2_32|iphlpapi|"
+                                r"userenv|psapi|dbghelp|bcrypt|bcryptprimitives|crypt32|rpcrt4|ntdll|api-ms-win-core-[a-z0-9-]+)\.dll")
+            libraries = imported_libraries(executable)
+            # The signing service accepts files up to this size.
+            self.assertLessEqual(executable.stat().st_size, 128 * 1024 * 1024)
+        else:
+            system = re.compile(r"(/usr/lib/|/System/Library/).+")
+            output = subprocess.run(["otool", "-L", executable], capture_output=True, text=True, check=True).stdout
+            libraries = {line.split(" (")[0].strip() for line in output.splitlines()[1:]}
+        self.assertTrue(libraries)
+        self.assertEqual([name for name in sorted(libraries) if not system.fullmatch(name)], [])
 
     def test_help(self):
         result = run("--help", models=False)

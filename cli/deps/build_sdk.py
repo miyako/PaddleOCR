@@ -268,6 +268,10 @@ def assemble(sdk, paddle, build, opencv, prefix):
     archives += [path for path in sorted((build / "third_party/install").rglob("*" + (".lib" if WINDOWS else ".a")))
                  if not skip.search(path.name) or path.name.startswith("openblas")]
     archives += sorted(prefix.rglob("*" + (".lib" if WINDOWS else ".a")))
+    if WINDOWS:
+        # Some dependencies also install the import library of a DLL (zlib.lib beside
+        # zlibstatic.lib); linking one would make the executable need that DLL.
+        archives = [path for path in archives if b"__IMPORT_DESCRIPTOR_" not in path.read_bytes()]
     inventory = []
     for index, path in enumerate(archives):
         # Prefixes keep equally named archives apart and the link order stable.
