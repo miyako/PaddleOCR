@@ -1,7 +1,7 @@
 # paddleocr-4d — Design and Implementation Specification
 
-**Status:** Draft for implementation  
-**Specification version:** 0.2.0  
+**Status:** Implemented on macOS arm64; Windows x64 not yet built (see §14)  
+**Specification version:** 0.3.0  
 **Protocol version:** 1  
 **Component type:** CLI-backed 4D component (not a native 4D plug-in)  
 **Native implementation:** C++17  
@@ -9,7 +9,7 @@
 **Primary targets:** macOS arm64 and Windows x64  
 **Default model:** PP-OCRv6 small
 
-This document consolidates the strongest architectural, implementation, and testing proposals in the supplied design drafts. Requirements that depend on unverified PaddlePaddle or 4D behavior are explicitly marked **VERIFY**; they must be demonstrated against pinned upstream revisions before implementation proceeds.
+This document consolidates the strongest architectural, implementation, and testing proposals in the supplied design drafts. Requirements that depended on unverified PaddlePaddle or 4D behavior are marked **VERIFY**; §14 records what was found for each.
 
 ---
 
@@ -51,14 +51,14 @@ The 4D component MUST NOT contain OCR inference logic. The CLI MUST NOT require 
 
 | Item | Value |
 |---|---|
-| Repository / component / release archive | `paddleocr-4d` |
+| Repository / component / release archive | `PaddleOCR` (the GitHub repository name; the template requires them to be equal) |
 | 4D namespace | `paddleocr` |
 | Public class | `cs.paddleocr.OCR` |
 | Native executable | `paddle-ocr` |
 | Protocol | `1` |
 | Default model tier | `small` |
 | Device / precision | CPU / FP32 |
-| Version tags | Prefix-free SemVer, e.g. `0.2.0` |
+| Version tags | Prefix-free SemVer, e.g. `0.1.0` |
 
 ---
 
@@ -70,7 +70,7 @@ The release target is consumer laptop hardware, not a generic server fleet.
 |---|---|---|---|
 | macOS 13+ | Supported target | Apple Silicon arm64 | Paddle runtime and required native dependencies statically linked |
 | Windows 10 1809+ | Supported target | x64, AVX2 baseline | Paddle runtime and required native dependencies statically linked |
-| macOS x86_64 | Not in initial release | Intel | Revisit only if a supported static Paddle build is demonstrated |
+| macOS x86_64 | No OCR | Intel | The universal binary has an Intel slice because the template requires one. It answers `--version` and `--capabilities`; everything else fails with `unsupported_target`, exit code 3 |
 | Windows ARM64 | Not in initial release | ARM64 | No native artifact promised |
 | Linux | Development/CI only | x86_64 | Not a release target |
 
@@ -171,6 +171,8 @@ A separate `upstream.json` records pinned source revisions, model snapshot ident
 
 The component MUST NOT download models. Model verification is performed by `verify` and may be requested during diagnostics or release validation. Normal startup SHOULD avoid re-hashing every large model file on every request; the exact verification policy must balance integrity and startup time and be documented.
 
+**Policy:** loading checks the registry, paths and file sizes. `verify` and `--capabilities --verify` also check every SHA-256.
+
 ---
 
 ## 5. Native CLI contract
@@ -199,22 +201,22 @@ The exact positional/flag grammar is frozen by CLI contract tests before v1. Unk
 ```text
 --model <tiny|small|medium>       Default: small
 --model-dir <path>                CLI-only model root override
---threads <n>                     0 = automatic; default 0
---det-limit-side <n>              Detector maximum side; default calibrated value
---det-thresh <float>
---det-box-thresh <float>
---det-unclip-ratio <float>
---rec-score-thresh <float>
---rec-batch-size <n>
---orientation / --no-orientation  Text-line orientation classifier, if bundled
+--threads <n>                     0-64; 0 = automatic; default 0
+--det-limit-side <n>              64-4000; default 1536
+--det-thresh <float>              0-1; default 0.3
+--det-box-thresh <float>          0-1; default 0.6
+--det-unclip-ratio <float>        0.5-5; default 1.5
+--rec-score-thresh <float>        0-1; default 0
+--rec-batch-size <n>              1-64; default 1
+--orientation / --no-orientation  Text-line orientation classifier; default on
 --to <text|json|jsonl>
 -o, --output <path>
 --log-level <error|warn|info|debug>
 ```
 
-The final defaults and legal ranges are to be fixed after the Phase 0/1 benchmarks. The model directory is a process-level CLI option only. A JSON request MUST NOT be able to redirect model loading.
+These defaults come from measurements on an Apple M5 Pro. 1536 finds 7-point text on a 300 dpi A4 page; batches larger than 1 did not make the CPU path faster. An option without effect on a command (for example `--rec-batch-size` with `detect`) is an error. The model directory is a process-level CLI option only. A JSON request MUST NOT be able to redirect model loading.
 
-`--threads 0` means automatic selection based on available CPU topology, subject to a conservative laptop-oriented cap. Thread defaults MUST be benchmarked rather than assuming that all logical cores improve latency or responsiveness. oneDNN/MKLDNN is enabled only where the pinned build and platform tests prove it stable and beneficial.
+`--threads 0` uses the number of performance cores, at most 6. Thread defaults MUST be benchmarked rather than assuming that all logical cores improve latency or responsiveness. oneDNN/MKLDNN is enabled only where the pinned build and platform tests prove it stable and beneficial.
 
 ### 5.3 Input forms
 
@@ -539,6 +541,8 @@ $ocr:=cs.paddleocr.OCR.new("medium"; $options)
 
 Constructor options include model tier, thread count, and default OCR options. Model selection is fixed for the lifetime of a server instance. Invalid constructor values produce a documented error result or exception consistently; choose and test one behavior before implementation.
 
+**Decision:** the constructor never fails. Every method of an invalidly constructed instance returns `invalid_options`.
+
 ### 9.2 Synchronous methods
 
 ```4d
@@ -547,7 +551,10 @@ $result:=$ocr.recognizeBlob($blob; "scan.png"; $options)
 $result:=$ocr.recognizePicture($picture; $options)
 $result:=$ocr.detectFile($file; $options)
 $result:=$ocr.recognizeBatch($files; $options)
+$result:=$ocr.recognizeLine($file; $options)
 ```
+
+The component also offers `status()`, `version()`, `capabilities()` and `terminateAll()`, which a fresh instance can call from `On Exit`. The class reference is `component/PaddleOCR/Documentation/Classes/OCR.md`.
 
 Return shape:
 
@@ -722,18 +729,18 @@ Text assertions are exact for designated printed fixtures. Bounding-box comparis
 
 ### 12.6 Performance and packaging gates
 
-Measure on named reference consumer laptops and publish the hardware/OS details. Candidate initial budgets (not guarantees until calibrated):
+Measured with the release build of the CLI on an Apple M5 Pro (macOS 27), 6 threads. Budgets are regression limits for that machine; Windows has none until it has been measured.
 
-| Metric | Initial target |
-|---|---:|
-| Small server ready | <= 3 s macOS arm64; <= 5 s Windows x64 |
-| Warm small OCR, 2480x3508 page | <= 1.5 s |
-| Warm medium OCR, same page | <= 4 s |
-| Small server peak RSS | <= 1 GiB |
-| Medium server peak RSS | <= 2 GiB |
-| 20-image persistent-server batch vs 20 one-shot launches | >= 3x faster |
+| Metric | Proposed | Measured | Budget |
+|---|---:|---:|---:|
+| Small server ready, files cached | <= 3 s | 0.24 s | <= 1 s |
+| Warm small OCR, 2480x3508 page, 44 lines | <= 1.5 s | 1.6 s | <= 2.5 s |
+| Warm medium OCR, same page | <= 4 s | 5.3 s | <= 7 s |
+| Small peak RSS, same page | <= 1 GiB | 1.3 GB | <= 1.6 GB |
+| Medium peak RSS, same page | <= 2 GiB | 3.9 GB | <= 4.5 GB |
+| 20 images, server vs 20 launches | >= 3x | 1.5x | >= 1.3x |
 
-These are proposed regression targets. Phase 1 must measure representative hardware, revise unrealistic budgets, and then freeze them.
+The proposed figures assumed a slow model load; it takes a quarter of a second, so a persistent server saves less than expected. Peak memory follows the detection size: medium at `detLimitSide` 960 needs 1.8 GB. It does not grow over repeated requests.
 
 Packaging tests verify template-compatible component layout, model and license inclusion, binary linkage, manifest/checksum verification, and deterministic archives from identical inputs.
 
@@ -781,22 +788,22 @@ CI should follow the template's small workflow surface (Build, Bump version, CI)
 
 ## 14. Phase 0 verification checklist
 
-The following are open technical questions, not established facts. Each must be answered with command output, measured evidence, or a reference to the exact pinned upstream source. Update this specification in the same change that records each answer.
+Answers apply to the revisions in `cli/deps/upstream.json`. "arm64" means macOS on Apple silicon.
 
-| ID | Question to verify |
-|---|---|
-| V-1 | Which PaddlePaddle revision loads the selected PP-OCRv6 inference models? Record exact build flags and archive inventory. |
-| V-2 | Can Paddle Inference be built and linked statically on macOS arm64? Record binary size and dependency inspection. |
-| V-3 | Can Paddle Inference be built and linked statically on Windows x64 with the selected toolchain and `/MT`? Record BLAS/oneDNN choices and all CRT dependencies. |
-| V-4 | Does the pinned PaddleOCR C++ inference path expose the required Mat/image entry point and detector/recognizer result fields? Identify the smallest maintained adapter or patch if not. |
-| V-5 | Confirm dictionary paths, formats, and language coverage for all three model tiers, especially Japanese coverage in tiny. |
-| V-6 | Confirm the minimum macOS deployment target and Windows/CPU instruction baseline. |
-| V-7 | Confirm EXIF orientation behavior in the selected OpenCV decode path on both platforms. |
-| V-8 | Determine whether warmup improves first-request latency and whether it affects oneDNN shape caches. |
-| V-9 | Identify Paddle runtime filesystem writes (cache, temp, home) and confine them; verify model symlink/path traversal behavior. |
-| V-10 | Confirm static operator registration survives linking and that the packaged executable runs detector and recognizer forward passes. |
-| V-11 | Confirm hardened-runtime/notarization requirements on macOS and signing requirements on Windows. |
-| V-12 | Confirm which per-request options can be changed without rebuilding the Paddle pipeline. If upstream only accepts them at construction, use a bounded pipeline cache (maximum four configurations) or rebuild on change; measure the cost. |
+| ID | Status | Answer |
+|---|---|---|
+| V-1 | Answered | Paddle 3.4.0 loads all PP-OCRv6 tiers in the new IR format (`inference.json`). Build flags are in `cli/deps/build_sdk.py`; the archive inventory is written to `build/sdk/sdk.json`. |
+| V-2 | Answered, arm64 | Yes. `otool -L` lists only Accelerate, libc++ and libSystem. The executable is 102 MB, after registering only the kernels OCR needs and stripping exports (168 MB before). |
+| V-3 | **Open** | The plan is in `build_sdk.py`: `/MT`, OpenBLAS and oneDNN as static libraries, oneDNN without OpenMP because MSVC provides that only as a DLL. It has not been run on Windows. If it fails, §2 applies: stop and revise. |
+| V-4 | Answered | The upstream C++ interface (`deploy/cpp_infer/src/api`) takes file paths only and returns objects that can print or save themselves, not result fields. The CLI calls Paddle Inference directly and contains its own pre- and postprocessing, with the detection part derived from PaddleOCR. |
+| V-5 | Answered | The recognizer's `inference.yml` embeds its dictionary. Tiny: 49 languages, no kana. Small and medium: 50, including Japanese. None has Hangul, Cyrillic, Arabic or Thai. |
+| V-6 | Answered, arm64 | Minimum macOS 13.0, checked in the binary (`LC_BUILD_VERSION`). Windows 10 1809 and AVX2 remain the stated baseline and are untested. |
+| V-7 | Answered, arm64 | OpenCV applies EXIF orientation when decoding; `exif-rotated.jpg` covers it. |
+| V-8 | Answered, arm64 | The first request costs about 5 % more than later ones, so there is no warmup. The oneDNN shape cache is limited to 10 entries; its effect is unmeasured. |
+| V-9 | Answered, arm64 | None: all tiers run in a sandbox that denies file writes and network access. A registry path that leaves the model folder is refused with `model_missing`. |
+| V-10 | Answered, arm64 | Yes: every tier runs detection and recognition in the release build's contract vectors and tests. |
+| V-11 | Partly | The macOS executable runs under the hardened runtime without entitlements (ad-hoc signature); Developer ID signing and notarization have not been run. Windows signing uses `miyako/4d-windows-signing`, which accepts files up to 128 MiB, and needs an entry in its policy. |
+| V-12 | Answered | All of them, without rebuilding anything. Only the model and thread count are fixed per process. |
 
 No implementation should silently ignore a documented option because the upstream API cannot apply it per request. Either implement it, reject it, or revise the contract with evidence.
 
@@ -838,19 +845,19 @@ $ocr.terminate()
 
 ## Appendix B. Upstream option mapping
 
-The exact PaddleOCR parameter names below are provisional and must be checked against the pinned C++ revision.
+The CLI implements these steps itself (V-4); the names show the corresponding upstream parameter. All apply per request.
 
 | Component/CLI option | Expected upstream parameter | Notes |
 |---|---|---|
 | Model tier | detector/recognizer model directory fields | Resolved by manifest |
-| Orientation | text-line orientation model and enable flag | Only if bundled and verified |
+| Orientation | text-line orientation model and enable flag | Bundled: PP-LCNet_x1_0_textline_ori |
 | `threads` | CPU thread count | Constructor/runtime setting |
-| `detLimitSide` | text detector limit side length | Verify per-call vs construction-time |
-| `detThresh` | text detector threshold | Verify per-call vs construction-time |
-| `detBoxThresh` | text detector box threshold | Verify per-call vs construction-time |
-| `detUnclipRatio` | text detector unclip ratio | Verify per-call vs construction-time |
-| `recScoreThresh` | text recognition score threshold | Verify per-call vs construction-time |
-| `recBatchSize` | text recognition batch size | Verify per-call vs construction-time |
+| `detLimitSide` | text detector limit side length | Per request |
+| `detThresh` | text detector threshold | Per request |
+| `detBoxThresh` | text detector box threshold | Per request |
+| `detUnclipRatio` | text detector unclip ratio | Per request |
+| `recScoreThresh` | text recognition score threshold | Per request |
+| `recBatchSize` | text recognition batch size | Per request |
 | Device / precision | CPU / FP32 | Fixed in v1 |
 | Document orientation / unwarping | disabled | Outside v1 scope |
 

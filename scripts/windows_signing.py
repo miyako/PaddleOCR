@@ -305,7 +305,8 @@ def finalize(root, signed_dir=None):
     shutil.copyfile(binary, backup / binary.name)
     shutil.copyfile(manifest, backup / manifest.name)
     shutil.copyfile(signed, binary)
-    smoke_test(binary, config["version"], root / "tests" / "cli-contract.json")
+    smoke_test(binary, config["version"], root / "tests" / "cli-contract.json",
+               target=TARGET, root=root)
     if sha256(binary) != signed_hash:
         raise ValueError("signed Windows executable changed during CLI verification")
     status["windows_signing"] = signing

@@ -1,10 +1,11 @@
 {
   "schema": 1,
-  "initialized": false,
-  "repository": "4d-component-template",
-  "namespace": "TemplateCLI",
-  "cli": "component-cli",
-  "language": null,
-  "feature": "Deterministic UTF-8 greeting example",
-  "version": "0.1.0"
+  "initialized": true,
+  "repository": "PaddleOCR",
+  "namespace": "paddleocr",
+  "cli": "paddle-ocr",
+  "language": "cpp",
+  "feature": "Offline multilingual OCR with PP-OCRv6 and Paddle Inference",
+  "version": "0.1.0",
+  "feature_class": "OCR"
 }

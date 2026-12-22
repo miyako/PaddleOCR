@@ -1,84 +1,818 @@
 {
   "schema": 1,
+  "fixtures": "tests/corpus",
   "feature": {
     "casesPath": "/cases",
     "cases": [
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, world!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, world!"}},
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, path with spaces!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, path with spaces!"}},
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, quote \\\" and \\\\ slash!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, quote \" and \\ slash!"}},
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, line\\nbreak!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, line\nbreak!"}},
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, 日本語!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, 日本語!"}},
-      {"stdout": "{\"protocol\":1,\"message\":\"Hello, $() ; & % !!\"}\n", "stderr": "", "exitCode": 0, "value": {"protocol": 1, "message": "Hello, $() ; & % !!"}}
+      {
+        "stdout": "みどり食堂\n東京都渋谷区神南一丁目\n領収書\n醤油ラーメン 850円\n焼き餃子 420円\n生ビール 550円\n小計 1,820円\n消費税 182円\n合計 2,002円\nありがとうございました\n",
+        "stderr": "",
+        "exitCode": 0,
+        "value": {
+          "text": "みどり食堂\n東京都渋谷区神南一丁目\n領収書\n醤油ラーメン 850円\n焼き餃子 420円\n生ビール 550円\n小計 1,820円\n消費税 182円\n合計 2,002円\nありがとうございました",
+          "width": 720,
+          "height": 900,
+          "lines": 16
+        }
+      },
+      {
+        "stdout": "Dear Ms. Harper,\nThank you for your order of 24 oak chairs.\nThe shipment leaves our warehouse on Monday, March 9,\nand should arrive within five working days.\nPlease contact us if anything is missing.\nKind regards,\nDaniel Reed\n",
+        "stderr": "",
+        "exitCode": 0,
+        "value": {
+          "text": "Dear Ms. Harper,\nThank you for your order of 24 oak chairs.\nThe shipment leaves our warehouse on Monday, March 9,\nand should arrive within five working days.\nPlease contact us if anything is missing.\nKind regards,\nDaniel Reed",
+          "width": 1240,
+          "height": 900,
+          "lines": 7
+        }
+      },
+      {
+        "stdout": "请保持安静\n图书馆阅览室\n",
+        "stderr": "",
+        "exitCode": 0,
+        "value": {
+          "text": "请保持安静\n图书馆阅览室",
+          "width": 900,
+          "height": 420,
+          "lines": 2
+        }
+      },
+      {
+        "stdout": "PaddleOCRは多言語に対応しています。\nVersion３は2025年に公開されました。\nThe quick brown fox jumps over the lazy dog.\nお問い合わせ:info@example.com\n",
+        "stderr": "",
+        "exitCode": 0,
+        "value": {
+          "text": "PaddleOCRは多言語に対応しています。\nVersion３は2025年に公開されました。\nThe quick brown fox jumps over the lazy dog.\nお問い合わせ:info@example.com",
+          "width": 1240,
+          "height": 640,
+          "lines": 4
+        }
+      },
+      {
+        "stdout": "Turn me upright\n正しい向き\n",
+        "stderr": "",
+        "exitCode": 0,
+        "value": {
+          "text": "Turn me upright\n正しい向き",
+          "width": 700,
+          "height": 300,
+          "lines": 2
+        }
+      },
+      {
+        "stdout": "Invoice No. 2025-0417\n",
+        "stderr": "",
+        "exitCode": 0,
+        "value": {
+          "text": "Invoice No. 2025-0417",
+          "width": 620,
+          "height": 60,
+          "lines": 1
+        }
+      }
     ],
     "assertions": [
-      {"path": "/invalid/ok", "equals": false},
-      {"path": "/invalid/exitCode", "equals": 2},
-      {"path": "/invalid/stdout", "equals": ""},
-      {"path": "/invalid/stderr", "equals": "{\"protocol\":1,\"error\":{\"code\":\"invalid_arguments\",\"message\":\"expected greet --name <non-empty UTF-8 name> or --version\"}}\n"},
-      {"path": "/invalid/error/code", "equals": "cli_error"},
-      {"path": "/version/ok", "equals": true},
-      {"path": "/version/stdout", "equals": "{\"protocol\":1,\"version\":\"0.1.0\"}\n"},
-      {"path": "/version/stderr", "equals": ""},
-      {"path": "/version/exitCode", "equals": 0},
-      {"path": "/version/value", "equals": {"protocol": 1, "version": "0.1.0"}},
-      {"path": "/protocol/ok", "equals": false},
-      {"path": "/protocol/stdout", "equals": "not json"},
-      {"path": "/protocol/stderr", "equals": ""},
-      {"path": "/protocol/exitCode", "equals": 0},
-      {"path": "/protocol/error/code", "equals": "invalid_protocol"},
-      {"path": "/protocolTypes", "length": 2, "each": [
-        {"path": "/ok", "equals": false},
-        {"path": "/stderr", "equals": ""},
-        {"path": "/exitCode", "equals": 0},
-        {"path": "/error/code", "equals": "invalid_protocol"},
-        {"path": "/error/message", "equals": "Unsupported CLI protocol version"},
-        {"path": "/value", "absent": true}
-      ]},
-      {"path": "/protocolTypes/0/stdout", "equals": "{\"protocol\":true,\"message\":\"invalid\"}"},
-      {"path": "/protocolTypes/1/stdout", "equals": "{\"protocol\":false,\"message\":\"invalid\"}"},
-      {"path": "/protocolNull/ok", "equals": false},
-      {"path": "/protocolNull/stdout", "equals": "{\"protocol\":null,\"message\":\"invalid\"}"},
-      {"path": "/protocolNull/stderr", "equals": ""},
-      {"path": "/protocolNull/exitCode", "equals": 0},
-      {"path": "/protocolNull/error/code", "equals": "invalid_protocol"},
-      {"path": "/protocolNull/error/message", "equals": "Unsupported CLI protocol version"},
-      {"path": "/protocolNull/value", "absent": true},
-      {"path": "/protocolScalars", "length": 5, "each": [
-        {"path": "/ok", "equals": false},
-        {"path": "/stderr", "equals": ""},
-        {"path": "/exitCode", "equals": 0},
-        {"path": "/error/code", "equals": "invalid_protocol"},
-        {"path": "/error/message", "equals": "CLI response must be a JSON object"},
-        {"path": "/value", "absent": true}
-      ]},
-      {"path": "/protocolScalars/0/stdout", "equals": "true"},
-      {"path": "/protocolScalars/1/stdout", "equals": "false"},
-      {"path": "/protocolScalars/2/stdout", "equals": "null"},
-      {"path": "/protocolScalars/3/stdout", "equals": "1"},
-      {"path": "/protocolScalars/4/stdout", "equals": "[]"}
+      {
+        "path": "/file/ok",
+        "equals": true
+      },
+      {
+        "path": "/file/value/text",
+        "equals": "みどり食堂\n東京都渋谷区神南一丁目\n領収書\n醤油ラーメン 850円\n焼き餃子 420円\n生ビール 550円\n小計 1,820円\n消費税 182円\n合計 2,002円\nありがとうございました"
+      },
+      {
+        "path": "/blob/ok",
+        "equals": true
+      },
+      {
+        "path": "/blob/value/text",
+        "equals": "みどり食堂\n東京都渋谷区神南一丁目\n領収書\n醤油ラーメン 850円\n焼き餃子 420円\n生ビール 550円\n小計 1,820円\n消費税 182円\n合計 2,002円\nありがとうございました"
+      },
+      {
+        "path": "/picture/ok",
+        "equals": true
+      },
+      {
+        "path": "/picture/value/text",
+        "equals": "みどり食堂\n東京都渋谷区神南一丁目\n領収書\n醤油ラーメン 850円\n焼き餃子 420円\n生ビール 550円\n小計 1,820円\n消費税 182円\n合計 2,002円\nありがとうございました"
+      },
+      {
+        "path": "/afterTimeout/ok",
+        "equals": true
+      },
+      {
+        "path": "/afterTimeout/value/text",
+        "equals": "みどり食堂\n東京都渋谷区神南一丁目\n領収書\n醤油ラーメン 850円\n焼き餃子 420円\n生ビール 550円\n小計 1,820円\n消費税 182円\n合計 2,002円\nありがとうございました"
+      },
+      {
+        "path": "/afterKill/ok",
+        "equals": true
+      },
+      {
+        "path": "/afterKill/value/text",
+        "equals": "みどり食堂\n東京都渋谷区神南一丁目\n領収書\n醤油ラーメン 850円\n焼き餃子 420円\n生ビール 550円\n小計 1,820円\n消費税 182円\n合計 2,002円\nありがとうございました"
+      },
+      {
+        "path": "/afterTerminate/ok",
+        "equals": true
+      },
+      {
+        "path": "/afterTerminate/value/text",
+        "equals": "みどり食堂\n東京都渋谷区神南一丁目\n領収書\n醤油ラーメン 850円\n焼き餃子 420円\n生ビール 550円\n小計 1,820円\n消費税 182円\n合計 2,002円\nありがとうございました"
+      },
+      {
+        "path": "/file/value/lines",
+        "length": 16,
+        "each": [
+          {
+            "path": "/box",
+            "length": 4,
+            "each": [
+              {
+                "path": "",
+                "length": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "path": "/line/value/text",
+        "equals": "Invoice No. 2025-0417"
+      },
+      {
+        "path": "/line/value/lines/0/detScore",
+        "equals": null
+      },
+      {
+        "path": "/detect/ok",
+        "equals": true
+      },
+      {
+        "path": "/detect/value/lines",
+        "length": 16,
+        "each": [
+          {
+            "path": "/box",
+            "length": 4
+          },
+          {
+            "path": "/text",
+            "absent": true
+          }
+        ]
+      },
+      {
+        "path": "/detect/value/text",
+        "absent": true
+      },
+      {
+        "path": "/batch/ok",
+        "equals": true
+      },
+      {
+        "path": "/batch/value/succeeded",
+        "equals": 2
+      },
+      {
+        "path": "/batch/value/failed",
+        "equals": 1
+      },
+      {
+        "path": "/batch/value/results/0/value/text",
+        "equals": "Dear Ms. Harper,\nThank you for your order of 24 oak chairs.\nThe shipment leaves our warehouse on Monday, March 9,\nand should arrive within five working days.\nPlease contact us if anything is missing.\nKind regards,\nDaniel Reed"
+      },
+      {
+        "path": "/batch/value/results/1/error/code",
+        "equals": "io_failed"
+      },
+      {
+        "path": "/batch/value/results/2/value/text",
+        "equals": "请保持安静\n图书馆阅览室"
+      },
+      {
+        "path": "/blank/ok",
+        "equals": true
+      },
+      {
+        "path": "/blank/value/text",
+        "equals": ""
+      },
+      {
+        "path": "/blank/value/lines",
+        "equals": []
+      },
+      {
+        "path": "/ready/state",
+        "equals": "ready"
+      },
+      {
+        "path": "/ready/queued",
+        "equals": 0
+      },
+      {
+        "path": "/ready/model",
+        "equals": "small"
+      },
+      {
+        "path": "/errors/nullFile/ok",
+        "equals": false
+      },
+      {
+        "path": "/errors/nullFile/error/code",
+        "equals": "invalid_options"
+      },
+      {
+        "path": "/errors/text/ok",
+        "equals": false
+      },
+      {
+        "path": "/errors/text/error/code",
+        "equals": "invalid_options"
+      },
+      {
+        "path": "/errors/missing/ok",
+        "equals": false
+      },
+      {
+        "path": "/errors/missing/error/code",
+        "equals": "io_failed"
+      },
+      {
+        "path": "/errors/unknownOption/ok",
+        "equals": false
+      },
+      {
+        "path": "/errors/unknownOption/error/code",
+        "equals": "invalid_options"
+      },
+      {
+        "path": "/errors/inapplicable/ok",
+        "equals": false
+      },
+      {
+        "path": "/errors/inapplicable/error/code",
+        "equals": "invalid_options"
+      },
+      {
+        "path": "/errors/range/ok",
+        "equals": false
+      },
+      {
+        "path": "/errors/range/error/code",
+        "equals": "invalid_options"
+      },
+      {
+        "path": "/errors/decode/ok",
+        "equals": false
+      },
+      {
+        "path": "/errors/decode/error/code",
+        "equals": "decode_failed"
+      },
+      {
+        "path": "/errors/emptyBlob/ok",
+        "equals": false
+      },
+      {
+        "path": "/errors/emptyBlob/error/code",
+        "equals": "invalid_options"
+      },
+      {
+        "path": "/errors/emptyPicture/ok",
+        "equals": false
+      },
+      {
+        "path": "/errors/emptyPicture/error/code",
+        "equals": "invalid_options"
+      },
+      {
+        "path": "/errors/model/ok",
+        "equals": false
+      },
+      {
+        "path": "/errors/model/error/code",
+        "equals": "invalid_options"
+      },
+      {
+        "path": "/errors/threads/ok",
+        "equals": false
+      },
+      {
+        "path": "/errors/threads/error/code",
+        "equals": "invalid_options"
+      },
+      {
+        "path": "/errors/batch/ok",
+        "equals": false
+      },
+      {
+        "path": "/errors/batch/error/code",
+        "equals": "invalid_options"
+      },
+      {
+        "path": "/errors/callback/ok",
+        "equals": false
+      },
+      {
+        "path": "/errors/callback/error/code",
+        "equals": "invalid_options"
+      },
+      {
+        "path": "/errors/target/ok",
+        "equals": false
+      },
+      {
+        "path": "/errors/target/error/code",
+        "equals": "unsupported_target"
+      },
+      {
+        "path": "/errors/unknownOption/error/details/field",
+        "equals": "language"
+      },
+      {
+        "path": "/errors/range/error/details/field",
+        "equals": "detLimitSide"
+      },
+      {
+        "path": "/shared/ok",
+        "equals": true
+      },
+      {
+        "path": "/queued/othersWait",
+        "equals": true
+      },
+      {
+        "path": "/async/cancelled",
+        "equals": true
+      },
+      {
+        "path": "/async/again",
+        "equals": false
+      },
+      {
+        "path": "/async/unknown",
+        "equals": false
+      },
+      {
+        "path": "/async/ids",
+        "equals": true
+      },
+      {
+        "path": "/async/finished",
+        "equals": false
+      },
+      {
+        "path": "/async/calls",
+        "length": 3
+      },
+      {
+        "path": "/async/calls/0/tag",
+        "equals": "first"
+      },
+      {
+        "path": "/async/calls/0/ok",
+        "equals": true
+      },
+      {
+        "path": "/async/calls/0/code",
+        "equals": ""
+      },
+      {
+        "path": "/async/calls/0/text",
+        "equals": "Dear Ms. Harper,\nThank you for your order of 24 oak chairs.\nThe shipment leaves our warehouse on Monday, March 9,\nand should arrive within five working days.\nPlease contact us if anything is missing.\nKind regards,\nDaniel Reed"
+      },
+      {
+        "path": "/async/calls/1/tag",
+        "equals": "second"
+      },
+      {
+        "path": "/async/calls/1/ok",
+        "equals": false
+      },
+      {
+        "path": "/async/calls/1/code",
+        "equals": "cancelled"
+      },
+      {
+        "path": "/async/calls/1/text",
+        "equals": ""
+      },
+      {
+        "path": "/async/calls/2/tag",
+        "equals": "third"
+      },
+      {
+        "path": "/async/calls/2/ok",
+        "equals": true
+      },
+      {
+        "path": "/async/calls/2/code",
+        "equals": ""
+      },
+      {
+        "path": "/async/calls/2/text",
+        "equals": "みどり食堂\n東京都渋谷区神南一丁目\n領収書\n醤油ラーメン 850円\n焼き餃子 420円\n生ビール 550円\n小計 1,820円\n消費税 182円\n合計 2,002円\nありがとうございました"
+      },
+      {
+        "path": "/reentrant",
+        "length": 2
+      },
+      {
+        "path": "/reentrant/0/tag",
+        "equals": "outer"
+      },
+      {
+        "path": "/reentrant/0/text",
+        "equals": "Dear Ms. Harper,\nThank you for your order of 24 oak chairs.\nThe shipment leaves our warehouse on Monday, March 9,\nand should arrive within five working days.\nPlease contact us if anything is missing.\nKind regards,\nDaniel Reed"
+      },
+      {
+        "path": "/reentrant/1/tag",
+        "equals": "inner"
+      },
+      {
+        "path": "/reentrant/1/text",
+        "equals": "みどり食堂\n東京都渋谷区神南一丁目\n領収書\n醤油ラーメン 850円\n焼き餃子 420円\n生ビール 550円\n小計 1,820円\n消費税 182円\n合計 2,002円\nありがとうございました"
+      },
+      {
+        "path": "/timeout/ok",
+        "equals": false
+      },
+      {
+        "path": "/timeout/error/code",
+        "equals": "timeout"
+      },
+      {
+        "path": "/respawned",
+        "equals": true
+      },
+      {
+        "path": "/terminate/result",
+        "equals": {
+          "ok": true,
+          "cancelled": 2,
+          "forced": 0
+        }
+      },
+      {
+        "path": "/terminate/status",
+        "equals": {
+          "state": "idle",
+          "pid": 0,
+          "queued": 0,
+          "model": "small"
+        }
+      },
+      {
+        "path": "/terminate/calls",
+        "length": 2,
+        "each": [
+          {
+            "path": "/ok",
+            "equals": false
+          },
+          {
+            "path": "/code",
+            "equals": "cancelled"
+          }
+        ]
+      },
+      {
+        "path": "/terminate/again",
+        "equals": {
+          "ok": true,
+          "cancelled": 0,
+          "forced": 0
+        }
+      },
+      {
+        "path": "/terminate/unused",
+        "equals": {
+          "ok": true,
+          "cancelled": 0,
+          "forced": 0
+        }
+      },
+      {
+        "path": "/terminateAll/ok",
+        "equals": true
+      },
+      {
+        "path": "/terminateAll/forced",
+        "equals": 0
+      },
+      {
+        "path": "/stopped",
+        "length": 2,
+        "each": [
+          {
+            "path": "/state",
+            "equals": "idle"
+          },
+          {
+            "path": "/pid",
+            "equals": 0
+          }
+        ]
+      },
+      {
+        "path": "/capabilities/ok",
+        "equals": true
+      },
+      {
+        "path": "/capabilities/value/supported",
+        "equals": true
+      },
+      {
+        "path": "/capabilities/value/engine/linkage",
+        "equals": "static"
+      },
+      {
+        "path": "/capabilities/value/models",
+        "length": 3
+      },
+      {
+        "path": "/capabilities/value/models/0/japanese",
+        "equals": false
+      },
+      {
+        "path": "/capabilities/value/models/1/japanese",
+        "equals": true
+      },
+      {
+        "path": "/frames",
+        "equals": {
+          "bytes": 192040,
+          "count": 2,
+          "exact": true,
+          "last": "{\"protocol\":1}"
+        }
+      },
+      {
+        "path": "/version/ok",
+        "equals": true
+      },
+      {
+        "path": "/version/stdout",
+        "equals": "{\"protocol\":1,\"version\":\"0.1.0\"}\n"
+      },
+      {
+        "path": "/version/stderr",
+        "equals": ""
+      },
+      {
+        "path": "/version/exitCode",
+        "equals": 0
+      },
+      {
+        "path": "/version/value",
+        "equals": {
+          "protocol": 1,
+          "version": "0.1.0"
+        }
+      },
+      {
+        "path": "/protocol/ok",
+        "equals": false
+      },
+      {
+        "path": "/protocol/stdout",
+        "equals": "not json"
+      },
+      {
+        "path": "/protocol/stderr",
+        "equals": ""
+      },
+      {
+        "path": "/protocol/exitCode",
+        "equals": 0
+      },
+      {
+        "path": "/protocol/error/code",
+        "equals": "invalid_protocol"
+      },
+      {
+        "path": "/protocolTypes",
+        "length": 2,
+        "each": [
+          {
+            "path": "/ok",
+            "equals": false
+          },
+          {
+            "path": "/stderr",
+            "equals": ""
+          },
+          {
+            "path": "/exitCode",
+            "equals": 0
+          },
+          {
+            "path": "/error/code",
+            "equals": "invalid_protocol"
+          },
+          {
+            "path": "/error/message",
+            "equals": "Unsupported CLI protocol version"
+          },
+          {
+            "path": "/value",
+            "absent": true
+          }
+        ]
+      },
+      {
+        "path": "/protocolTypes/0/stdout",
+        "equals": "{\"protocol\":true,\"message\":\"invalid\"}"
+      },
+      {
+        "path": "/protocolTypes/1/stdout",
+        "equals": "{\"protocol\":false,\"message\":\"invalid\"}"
+      },
+      {
+        "path": "/protocolNull/ok",
+        "equals": false
+      },
+      {
+        "path": "/protocolNull/stdout",
+        "equals": "{\"protocol\":null,\"message\":\"invalid\"}"
+      },
+      {
+        "path": "/protocolNull/stderr",
+        "equals": ""
+      },
+      {
+        "path": "/protocolNull/exitCode",
+        "equals": 0
+      },
+      {
+        "path": "/protocolNull/error/code",
+        "equals": "invalid_protocol"
+      },
+      {
+        "path": "/protocolNull/error/message",
+        "equals": "Unsupported CLI protocol version"
+      },
+      {
+        "path": "/protocolNull/value",
+        "absent": true
+      },
+      {
+        "path": "/protocolScalars",
+        "length": 5,
+        "each": [
+          {
+            "path": "/ok",
+            "equals": false
+          },
+          {
+            "path": "/stderr",
+            "equals": ""
+          },
+          {
+            "path": "/exitCode",
+            "equals": 0
+          },
+          {
+            "path": "/error/code",
+            "equals": "invalid_protocol"
+          },
+          {
+            "path": "/error/message",
+            "equals": "CLI response must be a JSON object"
+          },
+          {
+            "path": "/value",
+            "absent": true
+          }
+        ]
+      },
+      {
+        "path": "/protocolScalars/0/stdout",
+        "equals": "true"
+      },
+      {
+        "path": "/protocolScalars/1/stdout",
+        "equals": "false"
+      },
+      {
+        "path": "/protocolScalars/2/stdout",
+        "equals": "null"
+      },
+      {
+        "path": "/protocolScalars/3/stdout",
+        "equals": "1"
+      },
+      {
+        "path": "/protocolScalars/4/stdout",
+        "equals": "[]"
+      }
     ]
   },
   "execution": {
-    "successPaths": ["/fileArgument", "/folderArgument", "/renamedExecutable"],
+    "successPaths": [
+      "/fileArgument",
+      "/folderArgument",
+      "/renamedExecutable"
+    ],
     "assertions": [
-      {"path": "/renamedExecutable", "equals": {"ok": true, "stdout": "{\"protocol\":1,\"version\":\"0.1.0\"}\n", "stderr": "", "exitCode": 0}},
-      {"path": "/missing/ok", "equals": false},
-      {"path": "/missing/error/code", "equals": "missing_executable"},
-      {"path": "/missing/exitCode", "absent": true},
-      {"path": "/unsupported/ok", "equals": false},
-      {"path": "/unsupported/error/code", "equals": "unsupported_architecture"},
-      {"path": "/unsupported/exitCode", "absent": true},
-      {"path": "/launch/ok", "equals": false},
-      {"path": "/launch/error/code", "equals": "launch_failed"},
-      {"path": "/launch/exitCode", "absent": true},
-      {"path": "/rejectedArguments", "length": 9, "each": [
-        {"path": "/result", "equals": {"ok": false, "error": {"code": "invalid_argument", "message": "Arguments must be Text, File or Folder"}}}
-      ]},
-      {"path": "/rejectedNul", "length": 3, "each": [
-        {"path": "", "equals": {"ok": false, "error": {"code": "invalid_argument", "message": "NUL is not permitted in process arguments"}}}
-      ]},
-      {"path": "/missingFile", "equals": {"ok": false, "error": {"code": "invalid_argument", "message": "Executable File and arguments Collection are required"}}},
-      {"path": "/missingArguments", "equals": {"ok": false, "error": {"code": "invalid_argument", "message": "Executable File and arguments Collection are required"}}}
+      {
+        "path": "/renamedExecutable",
+        "equals": {
+          "ok": true,
+          "stdout": "{\"protocol\":1,\"version\":\"0.1.0\"}\n",
+          "stderr": "",
+          "exitCode": 0
+        }
+      },
+      {
+        "path": "/missing/ok",
+        "equals": false
+      },
+      {
+        "path": "/missing/error/code",
+        "equals": "missing_executable"
+      },
+      {
+        "path": "/missing/exitCode",
+        "absent": true
+      },
+      {
+        "path": "/unsupported/ok",
+        "equals": false
+      },
+      {
+        "path": "/unsupported/error/code",
+        "equals": "unsupported_architecture"
+      },
+      {
+        "path": "/unsupported/exitCode",
+        "absent": true
+      },
+      {
+        "path": "/launch/ok",
+        "equals": false
+      },
+      {
+        "path": "/launch/error/code",
+        "equals": "launch_failed"
+      },
+      {
+        "path": "/launch/exitCode",
+        "absent": true
+      },
+      {
+        "path": "/rejectedArguments",
+        "length": 9,
+        "each": [
+          {
+            "path": "/result",
+            "equals": {
+              "ok": false,
+              "error": {
+                "code": "invalid_argument",
+                "message": "Arguments must be Text, File or Folder"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "path": "/rejectedNul",
+        "length": 3,
+        "each": [
+          {
+            "path": "",
+            "equals": {
+              "ok": false,
+              "error": {
+                "code": "invalid_argument",
+                "message": "NUL is not permitted in process arguments"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "path": "/missingFile",
+        "equals": {
+          "ok": false,
+          "error": {
+            "code": "invalid_argument",
+            "message": "Executable File and arguments Collection are required"
+          }
+        }
+      },
+      {
+        "path": "/missingArguments",
+        "equals": {
+          "ok": false,
+          "error": {
+            "code": "invalid_argument",
+            "message": "Executable File and arguments Collection are required"
+          }
+        }
+      }
     ]
   }
 }

@@ -203,6 +203,13 @@ def test_4d(root, tool4d, component=None):
         shutil.copytree(fixture, host,
                         ignore=shutil.ignore_patterns("DerivedData", "userPreferences.*", "Data", "Logs"))
         (host / "environment4d.json").unlink()
+        fixtures = contract.get("fixtures")
+        if fixtures is not None:
+            # Shared feature inputs, e.g. a corpus also used by the CLI tests.
+            if not isinstance(fixtures, str) or Path(fixtures).is_absolute() or ".." in Path(fixtures).parts:
+                raise ValueError("host contract fixtures must be a repository-relative folder")
+            _no_symlinks(root / fixtures)
+            shutil.copytree(root / fixtures, host / "Resources" / "fixtures")
         package = host / "Components" / (config["repository"] + ".4dbase")
         ignored = ["userPreferences.*", "Data", "Logs"]
         if component is None:

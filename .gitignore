@@ -14,3 +14,8 @@ component/*/Resources/bin/
 .DS_Store
 .tools/
 .initialize-*/
+.venv/
+component/*/Resources/models/
+tests/.cli-test*
+tooling/compiler/Project/DerivedData/
+tooling/compiler/Project/Sources/catalog.4DCatalog

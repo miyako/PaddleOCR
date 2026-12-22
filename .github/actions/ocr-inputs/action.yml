@@ -1,0 +1,42 @@
+name: OCR inputs
+description: Pinned PP-OCRv6 models and, for native builds, the static inference SDK
+inputs:
+  sdk:
+    description: Also provide build/sdk, building it from pinned sources when it is not cached
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Install pinned build tools
+      shell: bash
+      run: python -m pip install --disable-pip-version-check -r cli/deps/requirements.txt
+    # Both scripts verify what they read, so a cache can save time but not change a result.
+    - uses: actions/cache@v4
+      with:
+        path: build/model-cache
+        key: models-${{ hashFiles('cli/deps/upstream.json') }}
+        enableCrossOsArchive: true
+    - name: Fetch models from Hugging Face
+      shell: bash
+      run: python scripts/fetch_models.py
+    - name: Identify the SDK
+      id: key
+      if: inputs.sdk == 'true'
+      shell: bash
+      run: echo "key=$(python cli/deps/build_sdk.py --key)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache/restore@v4
+      id: sdk
+      if: inputs.sdk == 'true'
+      with:
+        path: build/sdk
+        key: sdk-${{ runner.os }}-${{ runner.arch }}-${{ steps.key.outputs.key }}
+    # Takes hours without a cache. A short work folder keeps MSVC paths legal.
+    - name: Build the SDK
+      if: inputs.sdk == 'true' && steps.sdk.outputs.cache-hit != 'true'
+      shell: bash
+      run: python cli/deps/build_sdk.py --work "${{ runner.os == 'Windows' && 'D:/w' || 'build/deps' }}"
+    - uses: actions/cache/save@v4
+      if: inputs.sdk == 'true' && steps.sdk.outputs.cache-hit != 'true'
+      with:
+        path: build/sdk
+        key: sdk-${{ runner.os }}-${{ runner.arch }}-${{ steps.key.outputs.key }}

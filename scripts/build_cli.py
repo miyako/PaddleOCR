@@ -31,7 +31,8 @@ def native_target():
     raise ValueError(f"unsupported native host: {system}/{machine}")
 
 
-def smoke_test(executable, version, contract, prefix=()):
+def smoke_test(executable, version, contract, prefix=(), target=None, root=None):
+    """Run every vector of `target`; vectors without "targets" run everywhere."""
     data = json.loads(Path(contract).read_text(encoding="utf-8"))
     cases = data.get("cases") if isinstance(data, dict) else None
     if not isinstance(data, dict) or data.get("schema") != 1 or not isinstance(cases, list) or not cases:
@@ -46,6 +47,11 @@ def smoke_test(executable, version, contract, prefix=()):
                 or any(not isinstance(arg, str) for arg in case["args"])
                 or type(case.get("exitCode")) is not int):
             raise ValueError("invalid CLI contract arguments/status")
+        targets = case.get("targets", list(TARGETS))
+        if not isinstance(targets, list) or not targets or set(targets) - set(TARGETS):
+            raise ValueError("CLI contract targets must be a nonempty array of known targets")
+        if target is not None and target not in targets:
+            continue
         def expected(field):
             value = case[field]
             if isinstance(value, dict):
@@ -66,7 +72,7 @@ def smoke_test(executable, version, contract, prefix=()):
             return actual == expected(field)
         result = subprocess.run([*prefix, str(executable), *case["args"]],
                                 input=case.get("stdin", "").encode("utf-8"),
-                                capture_output=True, timeout=20)
+                                capture_output=True, timeout=60, cwd=root)
         if (result.returncode != case["exitCode"] or not stream_matches("stdout", result.stdout)
                 or not stream_matches("stderr", result.stderr)):
             raise ValueError(f"CLI contract failed: {case['args']!r}: {result!r}")
@@ -107,7 +113,7 @@ def build(root, target, language=None, cross=False):
     original_digest = source_digest(root)
     toolchain = selected
     if target.startswith("macos-"):
-        env["MACOSX_DEPLOYMENT_TARGET"] = "11.0"
+        env["MACOSX_DEPLOYMENT_TARGET"] = "13.0" if selected == "cpp" else "11.0"
     if selected == "go":
         require_toolchain("go")
         toolchain = subprocess.run(["go", "version"], check=True, capture_output=True, text=True).stdout.strip()
@@ -162,7 +168,7 @@ def build(root, target, language=None, cross=False):
         contract = root / "tests/cli-contract.json"
         if not contract.is_file():
             raise ValueError("tests/cli-contract.json is required; define feature smoke vectors")
-        smoke_test(executable, config["version"], contract)
+        smoke_test(executable, config["version"], contract, target=target, root=root)
     record(root, target, executable, target == native, toolchain)
     return executable
 
