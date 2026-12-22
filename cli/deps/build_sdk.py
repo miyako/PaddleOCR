@@ -33,7 +33,8 @@ SUBMODULES = ["protobuf", "pocketfft", "gflags", "dlpack", "utf8proc", "warpctc"
               "threadpool", "zlib", "glog", "eigen3", "openblas", "nlohmann_json", "yaml-cpp", "cryptopp",
               "cryptopp-cmake", "libuv", "sleef", "onednn", "xbyak"]
 # Paddle resets some submodules by tag name, which a shallow fetch lacks.
-SUBMODULE_TAGS = {"pocketfft": "release_for_eigen", "sleef": "3.6.1", "protobuf": "v21.12"}
+SUBMODULE_TAGS = {"pocketfft": "release_for_eigen", "sleef": "3.6.1", "protobuf": "v21.12",
+                  **({"openblas": "v0.3.7"} if WINDOWS else {})}
 
 PADDLE_OPTIONS = {
     "CMAKE_BUILD_TYPE": "Release", "CMAKE_POLICY_VERSION_MINIMUM": "3.5", "PY_VERSION": "3.12",
@@ -151,6 +152,10 @@ def patch_paddle(source):
             changed = re.sub(rb"__declspec\(dll(?:im|ex)port\)", b"", data)
             if changed != data:
                 path.write_bytes(changed)
+    # Upstream links its static target against fewer modules here than elsewhere.
+    substitute(source / "paddle/fluid/inference/CMakeLists.txt",
+               "cc_library(paddle_inference DEPS ${fluid_modules} ${STATIC_INFERENCE_API}",
+               "cc_library(paddle_inference DEPS ${phi_modules} ${ir_targets} ${fluid_modules} ${STATIC_INFERENCE_API}")
     external = source / "cmake/external"
     substitute(external / "openblas.cmake", "-DBUILD_SHARED_LIBS=ON", "-DBUILD_SHARED_LIBS=OFF")
     onednn = external / "onednn.cmake"
@@ -196,9 +201,14 @@ def build_paddle(work, jobs, env):
     for name, tag in SUBMODULE_TAGS.items():
         run("git", "tag", "-f", tag, cwd=source / "third_party" / name)
     patch_paddle(source)
+    # Upstream creates these in the same execute_process() that writes to them;
+    # CMake runs such commands concurrently, so the writers can come first.
+    for name in ("inconsistent", "legacy"):
+        (build / "paddle/phi/ops/yaml" / name).mkdir(parents=True, exist_ok=True)
     configure(source, build, {**PADDLE_OPTIONS, "PYTHON_EXECUTABLE": Path(sys.executable).as_posix(),
                               "KERNEL_LIST": kernel_list(source)}, env)
-    run("ninja", "-C", build, "-j", jobs, "paddle_inference", env=env)
+    # A build takes hours: report every error of a run, not only the first.
+    run("ninja", "-C", build, "-j", jobs, "-k", "0", "paddle_inference", env=env)
     return source, build
 
 
