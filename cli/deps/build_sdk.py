@@ -142,6 +142,20 @@ def substitute(path, old, new):
 
 
 def patch_paddle(source):
+    # These 16-bit types reach complex only through float; MSVC wants that spelled out.
+    cascade = source / "paddle/phi/kernels/funcs/cascade_sum.h"
+    substitute(cascade, "static_cast<Dst>(x_data[k])", "static_cast<Dst>(CastSource(x_data[k]))")
+    substitute(cascade, "static_cast<Dst>(x_data[src])", "static_cast<Dst>(CastSource(x_data[src]))")
+    substitute(cascade, "template <typename Src, typename Dst>\nvoid CastPreservingLayout(",
+               "template <typename Src>\n"
+               "auto CastSource(const Src& value) {\n"
+               "  if constexpr (std::is_same_v<Src, phi::float16> || std::is_same_v<Src, phi::bfloat16>) {\n"
+               "    return static_cast<float>(value);\n"
+               "  } else {\n"
+               "    return value;\n"
+               "  }\n"
+               "}\n\n"
+               "template <typename Src, typename Dst>\nvoid CastPreservingLayout(")
     substitute(source / "paddle/common/CMakeLists.txt", "set(COMMON_BUILD_TYPE\n    SHARED", "set(COMMON_BUILD_TYPE\n    STATIC")
     if not WINDOWS:
         return
@@ -156,6 +170,11 @@ def patch_paddle(source):
     substitute(source / "paddle/fluid/inference/CMakeLists.txt",
                "cc_library(paddle_inference DEPS ${fluid_modules} ${STATIC_INFERENCE_API}",
                "cc_library(paddle_inference DEPS ${phi_modules} ${ir_targets} ${fluid_modules} ${STATIC_INFERENCE_API}")
+    # dynamic_loader.cc includes dirent.h, which an external project unpacks.
+    substitute(source / "paddle/phi/backends/dynload/CMakeLists.txt",
+               "    cc_library(\n      dynload_common static\n      SRCS ${DYNLOAD_COMMON_SRCS}\n      DEPS warpctc)\n",
+               "    cc_library(\n      dynload_common static\n      SRCS ${DYNLOAD_COMMON_SRCS}\n      DEPS warpctc)\n"
+               "    add_dependencies(dynload_common extern_dirent)\n")
     external = source / "cmake/external"
     substitute(external / "openblas.cmake", "-DBUILD_SHARED_LIBS=ON", "-DBUILD_SHARED_LIBS=OFF")
     onednn = external / "onednn.cmake"
@@ -205,7 +224,9 @@ def build_paddle(work, jobs, env):
     # CMake runs such commands concurrently, so the writers can come first.
     for name in ("inconsistent", "legacy"):
         (build / "paddle/phi/ops/yaml" / name).mkdir(parents=True, exist_ok=True)
-    configure(source, build, {**PADDLE_OPTIONS, "PYTHON_EXECUTABLE": Path(sys.executable).as_posix(),
+    # An optional compiler cache saves time, never changes a result.
+    cache = {"WITH_SCCACHE": "ON"} if WINDOWS and shutil.which("sccache") else {}
+    configure(source, build, {**PADDLE_OPTIONS, **cache, "PYTHON_EXECUTABLE": Path(sys.executable).as_posix(),
                               "KERNEL_LIST": kernel_list(source)}, env)
     # A build takes hours: report every error of a run, not only the first.
     run("ninja", "-C", build, "-j", jobs, "-k", "0", "paddle_inference", env=env)
