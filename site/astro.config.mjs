@@ -23,7 +23,7 @@ export default defineConfig({
       expressiveCode: { shiki: { langs: [grammar] }, defaultProps: { wrap: true } },
       sidebar: [
         { label: 'Overview', link: '/' },
-        { label: 'Guide', items: ['guide/install', 'guide/recognize', 'guide/async', 'guide/models', 'guide/cli'] },
+        { label: 'Guide', items: ['guide/install', 'guide/tutorial', 'guide/recognize', 'guide/async', 'guide/models', 'guide/cli'] },
         { label: 'Reference', items: ['reference/ocr', 'reference/design'] },
       ],
     }),
