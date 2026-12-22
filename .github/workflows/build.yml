@@ -149,6 +149,8 @@ jobs:
           artifact-ids: ${{ needs.windows_sign.outputs.signed-artifact-id }}
           path: build/central-signed
           merge-multiple: true
+      - name: Provide pinned models for the signed CLI vectors
+        uses: ./.github/actions/ocr-inputs
       - name: Validate unsigned Windows artifact remains unchanged
         if: needs.preflight.outputs.windows_signing == 'false'
         run: python scripts/windows_signing.py finalize
@@ -201,6 +203,8 @@ jobs:
         with:
           name: cli-windows-release
           path: build/windows-x64
+      - name: Provide pinned models
+        uses: ./.github/actions/ocr-inputs
       - name: Download SHA-256-verified tool4D
         run: python scripts/ci_config.py download-tool4d
       - name: Build and accept unsigned component without Apple secrets

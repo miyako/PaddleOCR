@@ -1,0 +1,947 @@
+{
+	"_method_": {},
+	"cs.paddleocr": {
+		"_Server": {
+			"new()": {
+				"Syntax": "**.new**()",
+				"Params": [],
+				"Summary": ""
+			}
+		},
+		"OCR": {
+			"new()": {
+				"Syntax": "**.new**( *model* : Variant; *options* : Variant )",
+				"Params": [
+					[
+						"model",
+						"Variant",
+						"->"
+					],
+					[
+						"options",
+						"Variant",
+						"->"
+					]
+				],
+				"Summary": ""
+			}
+		},
+		"_CLI": {
+			"new()": {
+				"Syntax": "**.new**( *executableName* : Text; *target* : Text )",
+				"Params": [
+					[
+						"executableName",
+						"Text",
+						"->"
+					],
+					[
+						"target",
+						"Text",
+						"->"
+					]
+				],
+				"Summary": ""
+			}
+		}
+	},
+	"_Server": {
+		"error()": {
+			"Syntax": "**.error**( *code* : Text; *message* : Text )->result : Object",
+			"Params": [
+				[
+					"code",
+					"Text",
+					"->"
+				],
+				[
+					"message",
+					"Text",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"kill()": {
+			"Syntax": "**.kill**()",
+			"Params": [],
+			"Summary": ""
+		},
+		"parse()": {
+			"Syntax": "**.parse**( *text* : Text )->value : Variant",
+			"Params": [
+				[
+					"text",
+					"Text",
+					"->"
+				],
+				[
+					"value",
+					"Variant",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"shutdown()": {
+			"Syntax": "**.shutdown**()",
+			"Params": [],
+			"Summary": ""
+		},
+		"exited()": {
+			"Syntax": "**.exited**()->result : Object",
+			"Params": [
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"failure()": {
+			"Syntax": "**.failure**( *code* : Text; *message* : Text )->result : Object",
+			"Params": [
+				[
+					"code",
+					"Text",
+					"->"
+				],
+				[
+					"message",
+					"Text",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"send()": {
+			"Syntax": "**.send**( *frame* : Object )",
+			"Params": [
+				[
+					"frame",
+					"Object",
+					"->"
+				]
+			],
+			"Summary": ""
+		},
+		"receive()": {
+			"Syntax": "**.receive**( *request* : Object; *jobs* : cs.paddleocr._Jobs; *seconds* : Real )->result : Object",
+			"Params": [
+				[
+					"request",
+					"Object",
+					"->"
+				],
+				[
+					"jobs",
+					"cs.paddleocr._Jobs",
+					"->"
+				],
+				[
+					"seconds",
+					"Real",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"perform()": {
+			"Syntax": "**.perform**( *request* : Object; *jobs* : cs.paddleocr._Jobs )->result : Object",
+			"Params": [
+				[
+					"request",
+					"Object",
+					"->"
+				],
+				[
+					"jobs",
+					"cs.paddleocr._Jobs",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"handle()": {
+			"Syntax": "**.handle**( *item* : Object )",
+			"Params": [
+				[
+					"item",
+					"Object",
+					"->"
+				]
+			],
+			"Summary": ""
+		},
+		"post()": {
+			"Syntax": "**.post**( *item* : Object )",
+			"Params": [
+				[
+					"item",
+					"Object",
+					"->"
+				]
+			],
+			"Summary": ""
+		},
+		"onDataError()": {
+			"Syntax": "**.onDataError**( *worker* : 4D.SystemWorker; *event* : Object )",
+			"Params": [
+				[
+					"worker",
+					"4D.SystemWorker",
+					"->"
+				],
+				[
+					"event",
+					"Object",
+					"->"
+				]
+			],
+			"Summary": ""
+		},
+		"start()": {
+			"Syntax": "**.start**( *request* : Object; *jobs* : cs.paddleocr._Jobs )->result : Object",
+			"Params": [
+				[
+					"request",
+					"Object",
+					"->"
+				],
+				[
+					"jobs",
+					"cs.paddleocr._Jobs",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"runInline()": {
+			"Syntax": "**.runInline**( *item* : Object )",
+			"Params": [
+				[
+					"item",
+					"Object",
+					"->"
+				]
+			],
+			"Summary": ""
+		},
+		"drain()": {
+			"Syntax": "**.drain**()",
+			"Params": [],
+			"Summary": ""
+		},
+		"onData()": {
+			"Syntax": "**.onData**( *worker* : 4D.SystemWorker; *event* : Object )",
+			"Params": [
+				[
+					"worker",
+					"4D.SystemWorker",
+					"->"
+				],
+				[
+					"event",
+					"Object",
+					"->"
+				]
+			],
+			"Summary": ""
+		},
+		"draining": {
+			"Syntax": "draining : Boolean"
+		},
+		"queue": {
+			"Syntax": "queue : Collection"
+		},
+		"lines": {
+			"Syntax": "lines : Collection"
+		},
+		"currentDirectory": {
+			"Syntax": "currentDirectory : 4D.Folder"
+		},
+		"buffer": {
+			"Syntax": "buffer : Object"
+		},
+		"overflow": {
+			"Syntax": "overflow : Boolean"
+		},
+		"diagnostics": {
+			"Syntax": "diagnostics : Text"
+		},
+		"worker": {
+			"Syntax": "worker : 4D.SystemWorker"
+		},
+		"hideWindow": {
+			"Syntax": "hideWindow : Boolean"
+		},
+		"sequence": {
+			"Syntax": "sequence : Integer"
+		},
+		"dataType": {
+			"Syntax": "dataType : Text"
+		}
+	},
+	"_Process": {
+		"execute()": {
+			"Syntax": "**.execute**( *file* : 4D.File; *arguments* : Collection )->result : Object",
+			"Params": [
+				[
+					"file",
+					"4D.File",
+					"->"
+				],
+				[
+					"arguments",
+					"Collection",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"command()": {
+			"Syntax": "**.command**( *file* : 4D.File; *arguments* : Collection )->result : Object",
+			"Params": [
+				[
+					"file",
+					"4D.File",
+					"->"
+				],
+				[
+					"arguments",
+					"Collection",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"quote()": {
+			"Syntax": "**.quote**( *argument* : Text )->quoted : Text",
+			"Params": [
+				[
+					"argument",
+					"Text",
+					"->"
+				],
+				[
+					"quoted",
+					"Text",
+					"<-"
+				]
+			],
+			"Summary": ""
+		}
+	},
+	"OCR": {
+		"recognizeBlob()": {
+			"Syntax": "**.recognizeBlob**( *blob* : Variant; *name* : Variant; *options* : Variant )->result : Object",
+			"Params": [
+				[
+					"blob",
+					"Variant",
+					"->"
+				],
+				[
+					"name",
+					"Variant",
+					"->"
+				],
+				[
+					"options",
+					"Variant",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"cancel()": {
+			"Syntax": "**.cancel**( *jobId* : Variant )->cancelled : Boolean",
+			"Params": [
+				[
+					"jobId",
+					"Variant",
+					"->"
+				],
+				[
+					"cancelled",
+					"Boolean",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"capabilities()": {
+			"Syntax": "**.capabilities**()->result : Object",
+			"Params": [
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"terminateAll()": {
+			"Syntax": "**.terminateAll**( *seconds* : Variant )->result : Object",
+			"Params": [
+				[
+					"seconds",
+					"Variant",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"recognizeBlobAsync()": {
+			"Syntax": "**.recognizeBlobAsync**( *blob* : Variant; *name* : Variant; *options* : Variant; *callback* : Variant )->job : Object",
+			"Params": [
+				[
+					"blob",
+					"Variant",
+					"->"
+				],
+				[
+					"name",
+					"Variant",
+					"->"
+				],
+				[
+					"options",
+					"Variant",
+					"->"
+				],
+				[
+					"callback",
+					"Variant",
+					"->"
+				],
+				[
+					"job",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"version()": {
+			"Syntax": "**.version**()->result : Object",
+			"Params": [
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"detectFile()": {
+			"Syntax": "**.detectFile**( *file* : Variant; *options* : Variant )->result : Object",
+			"Params": [
+				[
+					"file",
+					"Variant",
+					"->"
+				],
+				[
+					"options",
+					"Variant",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"terminate()": {
+			"Syntax": "**.terminate**( *seconds* : Variant )->result : Object",
+			"Params": [
+				[
+					"seconds",
+					"Variant",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"recognizeAsync()": {
+			"Syntax": "**.recognizeAsync**( *file* : Variant; *options* : Variant; *callback* : Variant )->job : Object",
+			"Params": [
+				[
+					"file",
+					"Variant",
+					"->"
+				],
+				[
+					"options",
+					"Variant",
+					"->"
+				],
+				[
+					"callback",
+					"Variant",
+					"->"
+				],
+				[
+					"job",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"recognizeBatch()": {
+			"Syntax": "**.recognizeBatch**( *files* : Variant; *options* : Variant )->result : Object",
+			"Params": [
+				[
+					"files",
+					"Variant",
+					"->"
+				],
+				[
+					"options",
+					"Variant",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"status()": {
+			"Syntax": "**.status**()->status : Object",
+			"Params": [
+				[
+					"status",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"recognizeFile()": {
+			"Syntax": "**.recognizeFile**( *file* : Variant; *options* : Variant )->result : Object",
+			"Params": [
+				[
+					"file",
+					"Variant",
+					"->"
+				],
+				[
+					"options",
+					"Variant",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"recognizeLine()": {
+			"Syntax": "**.recognizeLine**( *file* : Variant; *options* : Variant )->result : Object",
+			"Params": [
+				[
+					"file",
+					"Variant",
+					"->"
+				],
+				[
+					"options",
+					"Variant",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"recognizePicture()": {
+			"Syntax": "**.recognizePicture**( *picture* : Picture; *options* : Variant )->result : Object",
+			"Params": [
+				[
+					"picture",
+					"Picture",
+					"->"
+				],
+				[
+					"options",
+					"Variant",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"options": {
+			"Syntax": "options : Object"
+		},
+		"target": {
+			"Syntax": "target : Text"
+		},
+		"timeout": {
+			"Syntax": "timeout : Real"
+		},
+		"threads": {
+			"Syntax": "threads : Integer"
+		},
+		"startupTimeout": {
+			"Syntax": "startupTimeout : Real"
+		},
+		"model": {
+			"Syntax": "model : Text"
+		}
+	},
+	"_CLI": {
+		"execute()": {
+			"Syntax": "**.execute**( *arguments* : Collection )->result : Object",
+			"Params": [
+				[
+					"arguments",
+					"Collection",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"resolve()": {
+			"Syntax": "**.resolve**()->result : Object",
+			"Params": [
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"get compiled()": {
+			"Syntax": "**.get compiled**()->compiled : Boolean",
+			"Params": [
+				[
+					"compiled",
+					"Boolean",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"target": {
+			"Syntax": "target : Text"
+		},
+		"executableName": {
+			"Syntax": "executableName : Text"
+		}
+	},
+	"_Jobs": {
+		"discard()": {
+			"Syntax": "**.discard**( *path* : Text )",
+			"Params": [
+				[
+					"path",
+					"Text",
+					"->"
+				]
+			],
+			"Summary": ""
+		},
+		"folder()": {
+			"Syntax": "**.folder**( *id* : Text )->folder : 4D.Folder",
+			"Params": [
+				[
+					"id",
+					"Text",
+					"->"
+				],
+				[
+					"folder",
+					"4D.Folder",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"status()": {
+			"Syntax": "**.status**( *id* : Text )->status : Object",
+			"Params": [
+				[
+					"id",
+					"Text",
+					"->"
+				],
+				[
+					"status",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"setState()": {
+			"Syntax": "**.setState**( *id* : Text; *generation* : Integer; *state* : Text; *pid* : Integer )",
+			"Params": [
+				[
+					"id",
+					"Text",
+					"->"
+				],
+				[
+					"generation",
+					"Integer",
+					"->"
+				],
+				[
+					"state",
+					"Text",
+					"->"
+				],
+				[
+					"pid",
+					"Integer",
+					"->"
+				]
+			],
+			"Summary": ""
+		},
+		"cancelled()": {
+			"Syntax": "**.cancelled**( *request* : Object )->cancelled : Boolean",
+			"Params": [
+				[
+					"request",
+					"Object",
+					"->"
+				],
+				[
+					"cancelled",
+					"Boolean",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"workerName()": {
+			"Syntax": "**.workerName**( *id* : Text; *generation* : Integer )->name : Text",
+			"Params": [
+				[
+					"id",
+					"Text",
+					"->"
+				],
+				[
+					"generation",
+					"Integer",
+					"->"
+				],
+				[
+					"name",
+					"Text",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"discardFolder()": {
+			"Syntax": "**.discardFolder**( *id* : Text )",
+			"Params": [
+				[
+					"id",
+					"Text",
+					"->"
+				]
+			],
+			"Summary": ""
+		},
+		"terminate()": {
+			"Syntax": "**.terminate**( *ids* : Collection; *seconds* : Real )->result : Object",
+			"Params": [
+				[
+					"ids",
+					"Collection",
+					"->"
+				],
+				[
+					"seconds",
+					"Real",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"submit()": {
+			"Syntax": "**.submit**( *id* : Text; *request* : Object; *callback* : Object )->job : Object",
+			"Params": [
+				[
+					"id",
+					"Text",
+					"->"
+				],
+				[
+					"request",
+					"Object",
+					"->"
+				],
+				[
+					"callback",
+					"Object",
+					"->"
+				],
+				[
+					"job",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"start()": {
+			"Syntax": "**.start**( *request* : Object )->started : Boolean",
+			"Params": [
+				[
+					"request",
+					"Object",
+					"->"
+				],
+				[
+					"started",
+					"Boolean",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"cancel()": {
+			"Syntax": "**.cancel**( *id* : Text; *jobId* : Text )->cancelled : Boolean",
+			"Params": [
+				[
+					"id",
+					"Text",
+					"->"
+				],
+				[
+					"jobId",
+					"Text",
+					"->"
+				],
+				[
+					"cancelled",
+					"Boolean",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"wait()": {
+			"Syntax": "**.wait**( *job* : Object )->result : Object",
+			"Params": [
+				[
+					"job",
+					"Object",
+					"->"
+				],
+				[
+					"result",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		},
+		"remove()": {
+			"Syntax": "**.remove**( *jobId* : Text )",
+			"Params": [
+				[
+					"jobId",
+					"Text",
+					"->"
+				]
+			],
+			"Summary": ""
+		},
+		"get instances()": {
+			"Syntax": "**.get instances**()->instances : Object",
+			"Params": [
+				[
+					"instances",
+					"Object",
+					"<-"
+				]
+			],
+			"Summary": ""
+		}
+	}
+}

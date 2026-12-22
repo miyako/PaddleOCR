@@ -1,0 +1,96 @@
+---
+title: PaddleOCR for 4D
+description: Offline text recognition for 4D in 50 languages.
+template: splash
+tableOfContents: false
+prev: false
+next: false
+---
+import Demo from '../../components/Demo.astro';
+
+<div class="home">
+
+<section class="lead">
+<div>
+<h1>Read text from images, inside 4D</h1>
+
+PaddleOCR for 4D recognizes printed text in 50 languages on the user's own Mac or PC. Images never leave the machine.
+
+<div class="actions">
+<a href="/PaddleOCR/guide/install/">Install</a>
+<a href="/PaddleOCR/guide/tutorial/">Tutorial</a>
+<a href="/PaddleOCR/reference/ocr/">API reference</a>
+</div>
+
+<p class="status">Version 0.1.0 is in preparation. No release has been published yet.</p>
+</div>
+
+<Demo />
+</section>
+
+<section class="split">
+<div>
+## One call
+
+Pass a file, a Blob or a picture. The result has the page text in reading order, and each line with its position and confidence.
+
+Errors are returned, never thrown, and carry a code you can branch on.
+</div>
+
+```4d
+$ocr:=cs.paddleocr.OCR.new("small")
+$result:=$ocr.recognizeFile(File("/RESOURCES/receipt.jpg"))
+If ($result.ok)
+	For each ($line; $result.value.lines)
+		// $line.text, $line.score, $line.box
+	End for each
+Else
+	ALERT($result.error.message)
+End if
+```
+</section>
+
+<section>
+## What it does
+
+<div class="facts">
+<div>
+### Japanese, Chinese, English and 47 more
+One model reads them all, mixed on the same page. You do not choose a language.
+</div>
+<div>
+### Works offline
+The component includes the program and its models. There is no download at run time and no Python.
+</div>
+<div>
+### Stays fast
+Models load once. After that, a photo with 37 lines takes about 0.7 seconds on an Apple M5 Pro.
+</div>
+<div>
+### Handles real scans
+EXIF orientation is applied and upside-down lines are turned before they are read.
+</div>
+<div>
+### Keeps forms responsive
+Queue images with `recognizeAsync` and receive each result in a callback.
+</div>
+<div>
+### Runs apart from 4D
+Recognition happens in a separate process. If it fails, 4D continues and the next call starts a new one.
+</div>
+</div>
+</section>
+
+<section>
+## Platforms
+
+| | OCR | Status |
+| --- | --- | --- |
+| macOS 13 or later, Apple silicon | Yes | Tested with 4D 20.7 |
+| Windows x64 with AVX2 | Yes | Not tested yet |
+| macOS on Intel | No | Returns `unsupported_target` |
+
+Korean, Cyrillic, Arabic and Thai text is not recognized.
+</section>
+
+</div>

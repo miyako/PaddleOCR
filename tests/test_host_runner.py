@@ -13,7 +13,10 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("host_runner", ROOT / "scripts/test_4d.py")
 runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runner)
-CONTRACT = json.loads((ROOT / "tests/host/contract.json").read_text(encoding="utf-8"))
+# The runner is generic: its behaviour is pinned against the template's frozen
+# contract, independent of this destination's OCR contract.
+TEMPLATE_CONTRACT = ROOT / "tests/data/template-host-contract.json"
+CONTRACT = json.loads(TEMPLATE_CONTRACT.read_text(encoding="utf-8"))
 
 
 def valid_status(compiled=False):
@@ -235,6 +238,7 @@ class HostRunnerTests(unittest.TestCase):
         self.config = config
         (self.root / "template.json").write_text(json.dumps(config), encoding="utf-8")
         shutil.copytree(ROOT / "tests/host", self.root / "tests/host")
+        shutil.copy2(TEMPLATE_CONTRACT, self.root / "tests/host/contract.json")
         source = self.root / "component" / config["repository"]
         source.mkdir(parents=True)
         (source / "marker").write_text("source", encoding="utf-8")

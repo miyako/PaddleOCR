@@ -2,3 +2,5 @@
 *.png binary
 *.zip binary
 *.4DZ binary
+*.jpg binary
+docs/** linguist-generated

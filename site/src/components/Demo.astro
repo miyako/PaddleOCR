@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+import receipt from '../assets/samples/receipt-ja.png';
+import letter from '../assets/samples/letter-en.png';
+import sign from '../assets/samples/sign-zh.png';
+import rotated from '../assets/samples/rotated-180.png';
+import data from '../data/samples.json';
+
+const samples = [
+  { id: 'receipt-ja', label: 'Receipt', image: receipt, alt: 'Japanese restaurant receipt' },
+  { id: 'letter-en', label: 'Letter', image: letter, alt: 'English letter' },
+  { id: 'sign-zh', label: 'Sign', image: sign, alt: 'Chinese library sign' },
+  { id: 'rotated-180', label: 'Upside down', image: rotated, alt: 'Japanese and English text, upside down' },
+].map((s) => ({ ...s, ...data[s.id as keyof typeof data] }));
+const percent = (score: number) => `${(Math.floor(score * 1000) / 10).toFixed(1)}%`;
+---
+
+<div class="demo not-content" data-demo>
+  <div class="demo-tabs" role="tablist" aria-label="Sample images">
+    {samples.map((s, i) => (
+      <button type="button" role="tab" id={`tab-${s.id}`} aria-controls={`panel-${s.id}`}
+        aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{s.label}</button>
+    ))}
+  </div>
+  {samples.map((s, i) => (
+    <div class="demo-panel" role="tabpanel" id={`panel-${s.id}`} aria-labelledby={`tab-${s.id}`} hidden={i !== 0}>
+      <div class="demo-page">
+        <Image src={s.image} alt={s.alt} width={s.width} loading="eager" />
+        <svg viewBox={`0 0 ${s.width} ${s.height}`} aria-hidden="true">
+          {s.lines.map((line, n) => <polygon data-line={n} points={line.box.map((p) => p.join(',')).join(' ')} />)}
+        </svg>
+      </div>
+      <ol class="demo-lines">
+        {s.lines.map((line, n) => (
+          <li data-line={n}><span>{line.text}</span><small>{percent(line.score)}</small></li>
+        ))}
+      </ol>
+    </div>
+  ))}
+</div>
+
+<script>
+  for (const demo of document.querySelectorAll<HTMLElement>('[data-demo]')) {
+    const tabs = [...demo.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const select = (tab: HTMLButtonElement) => {
+      for (const other of tabs) {
+        const active = other === tab;
+        other.setAttribute('aria-selected', String(active));
+        other.tabIndex = active ? 0 : -1;
+        document.getElementById(other.getAttribute('aria-controls')!)!.hidden = !active;
+      }
+    };
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (event) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        if (!step) return;
+        const next = tabs[(index + step + tabs.length) % tabs.length];
+        select(next);
+        next.focus();
+      });
+    });
+    for (const panel of demo.querySelectorAll('.demo-panel')) {
+      const mark = (event: Event, on: boolean) => {
+        const line = (event.target as Element).closest('[data-line]')?.getAttribute('data-line');
+        if (line == null) return;
+        panel.querySelectorAll(`[data-line="${line}"]`).forEach((item) => item.classList.toggle('on', on));
+      };
+      panel.addEventListener('pointerover', (event) => mark(event, true));
+      panel.addEventListener('pointerout', (event) => mark(event, false));
+    }
+  }
+</script>

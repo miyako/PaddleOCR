@@ -1,0 +1,129 @@
+{
+  "model": "small",
+  "images": {
+    "blank.png": {
+      "width": 640, "height": 480,
+      "text": "",
+      "lines": []
+    },
+    "exif-rotated.jpg": {
+      "width": 700, "height": 300,
+      "text": "Turn me upright\n正しい向き",
+      "lines": [
+        {"text": "Turn me upright", "score": 1.0, "angle": 0, "box": [[47, 58], [451, 63], [450, 128], [47, 124]]},
+        {"text": "正しい向き", "score": 0.9999, "angle": 0, "box": [[48, 179], [307, 179], [307, 245], [48, 245]]}
+      ]
+    },
+    "latin.png": {
+      "width": 1240, "height": 640,
+      "text": "Über den Wolken weht ein kühler Wind.\nLe café est déjà prêt à côté.\n¿Dónde está la estación de autobús?\nKöszönöm szépen, jó éjszakát!",
+      "lines": [
+        {"text": "Über den Wolken weht ein kühler Wind.", "score": 0.9893, "angle": 0, "box": [[80, 87], [850, 89], [849, 137], [79, 135]]},
+        {"text": "Le café est déjà prêt à côté.", "score": 0.9934, "angle": 0, "box": [[78, 212], [607, 212], [607, 263], [78, 263]]},
+        {"text": "¿Dónde está la estación de autobús?", "score": 0.9944, "angle": 0, "box": [[78, 338], [787, 335], [787, 386], [79, 389]]},
+        {"text": "Köszönöm szépen, jó éjszakát!", "score": 0.9973, "angle": 0, "box": [[77, 462], [672, 462], [672, 516], [77, 516]]}
+      ]
+    },
+    "letter-en.png": {
+      "width": 1240, "height": 900,
+      "text": "Dear Ms. Harper,\nThank you for your order of 24 oak chairs.\nThe shipment leaves our warehouse on Monday, March 9,\nand should arrive within five working days.\nPlease contact us if anything is missing.\nKind regards,\nDaniel Reed",
+      "lines": [
+        {"text": "Dear Ms. Harper,", "score": 0.9999, "angle": 0, "box": [[90, 100], [382, 103], [381, 144], [89, 142]]},
+        {"text": "Thank you for your order of 24 oak chairs.", "score": 0.9952, "angle": 0, "box": [[89, 195], [823, 195], [823, 239], [89, 239]]},
+        {"text": "The shipment leaves our warehouse on Monday, March 9,", "score": 0.9998, "angle": 0, "box": [[89, 289], [1098, 289], [1098, 332], [89, 332]]},
+        {"text": "and should arrive within five working days.", "score": 0.9985, "angle": 0, "box": [[87, 381], [848, 384], [847, 431], [86, 428]]},
+        {"text": "Please contact us if anything is missing.", "score": 0.9995, "angle": 0, "box": [[88, 475], [787, 480], [787, 527], [87, 522]]},
+        {"text": "Kind regards,", "score": 0.9995, "angle": 0, "box": [[89, 576], [327, 576], [327, 621], [89, 621]]},
+        {"text": "Daniel Reed", "score": 1.0, "angle": 0, "box": [[89, 668], [301, 670], [301, 712], [88, 710]]}
+      ]
+    },
+    "low-contrast.png": {
+      "width": 1000, "height": 360,
+      "text": "Low contrast scan sample\n薄い文字も読めます",
+      "lines": [
+        {"text": "Low contrast scan sample", "score": 0.9953, "angle": 0, "box": [[57, 84], [592, 84], [592, 136], [57, 136]]},
+        {"text": "薄い文字も読めます", "score": 0.9997, "angle": 0, "box": [[58, 212], [457, 214], [456, 260], [57, 258]]}
+      ]
+    },
+    "mixed-ja-en.png": {
+      "width": 1240, "height": 640,
+      "text": "PaddleOCRは多言語に対応しています。\nVersion３は2025年に公開されました。\nThe quick brown fox jumps over the lazy dog.\nお問い合わせ:info@example.com",
+      "lines": [
+        {"text": "PaddleOCRは多言語に対応しています。", "score": 0.999, "angle": 0, "box": [[80, 89], [829, 91], [829, 135], [79, 133]]},
+        {"text": "Version３は2025年に公開されました。", "score": 0.9872, "angle": 0, "box": [[77, 212], [815, 215], [815, 262], [76, 259]]},
+        {"text": "The quick brown fox jumps over the lazy dog.", "score": 0.989, "angle": 0, "box": [[78, 340], [954, 340], [954, 391], [78, 391]]},
+        {"text": "お問い合わせ:info@example.com", "score": 0.988, "angle": 0, "box": [[80, 462], [732, 467], [732, 515], [79, 510]]}
+      ]
+    },
+    "receipt-ja.png": {
+      "width": 720, "height": 900,
+      "text": "みどり食堂\n東京都渋谷区神南一丁目\n領収書\n醤油ラーメン 850円\n焼き餃子 420円\n生ビール 550円\n小計 1,820円\n消費税 182円\n合計 2,002円\nありがとうございました",
+      "lines": [
+        {"text": "みどり食堂", "score": 1.0, "angle": 0, "box": [[228, 55], [491, 55], [491, 111], [228, 111]]},
+        {"text": "東京都渋谷区神南一丁目", "score": 0.9988, "angle": 0, "box": [[205, 137], [512, 137], [512, 175], [205, 175]]},
+        {"text": "領収書", "score": 0.9994, "angle": 0, "box": [[292, 205], [422, 205], [422, 264], [292, 264]]},
+        {"text": "醤油ラーメン", "score": 0.9988, "angle": 0, "box": [[56, 303], [264, 308], [263, 357], [55, 352]]},
+        {"text": "850円", "score": 1.0, "angle": 0, "box": [[564, 308], [663, 308], [663, 358], [564, 358]]},
+        {"text": "焼き餃子", "score": 0.9929, "angle": 0, "box": [[54, 377], [200, 381], [199, 432], [52, 429]]},
+        {"text": "420円", "score": 0.9999, "angle": 0, "box": [[563, 383], [663, 383], [663, 432], [563, 432]]},
+        {"text": "生ビール", "score": 0.9998, "angle": 0, "box": [[55, 457], [198, 457], [198, 507], [55, 507]]},
+        {"text": "550円", "score": 1.0, "angle": 0, "box": [[563, 458], [662, 458], [662, 506], [563, 506]]},
+        {"text": "小計", "score": 0.9999, "angle": 0, "box": [[53, 529], [134, 529], [134, 585], [53, 585]]},
+        {"text": "1,820円", "score": 0.9998, "angle": 0, "box": [[537, 533], [663, 533], [663, 585], [537, 585]]},
+        {"text": "消費税", "score": 0.8757, "angle": 0, "box": [[54, 604], [165, 604], [165, 655], [54, 655]]},
+        {"text": "182円", "score": 0.9999, "angle": 0, "box": [[564, 608], [663, 608], [663, 657], [564, 657]]},
+        {"text": "合計", "score": 0.9999, "angle": 0, "box": [[54, 679], [133, 679], [133, 735], [54, 735]]},
+        {"text": "2,002円", "score": 0.9999, "angle": 0, "box": [[535, 684], [663, 684], [663, 735], [535, 735]]},
+        {"text": "ありがとうございました", "score": 0.9999, "angle": 0, "box": [[194, 807], [525, 807], [525, 848], [194, 848]]}
+      ]
+    },
+    "rotated-180.png": {
+      "width": 1240, "height": 640,
+      "text": "PaddleOCRは多言語に対応しています。\nVersion３は2025年に公開されました。\nThe quick brown fox jumps over the lazy dog.\nお問い合わせ:info@example.com",
+      "lines": [
+        {"text": "PaddleOCRは多言語に対応しています。", "score": 0.9986, "angle": 180, "box": [[409, 502], [1159, 504], [1158, 548], [409, 546]]},
+        {"text": "Version３は2025年に公開されました。", "score": 0.9842, "angle": 180, "box": [[423, 376], [1162, 378], [1161, 425], [423, 423]]},
+        {"text": "The quick brown fox jumps over the lazy dog.", "score": 0.9961, "angle": 180, "box": [[283, 242], [1160, 245], [1159, 299], [283, 296]]},
+        {"text": "お問い合わせ:info@example.com", "score": 0.9994, "angle": 180, "box": [[505, 121], [1158, 127], [1157, 174], [505, 168]]}
+      ]
+    },
+    "sign-zh.png": {
+      "width": 900, "height": 420,
+      "text": "请保持安静\n图书馆阅览室",
+      "lines": [
+        {"text": "请保持安静", "score": 0.9999, "angle": 0, "box": [[165, 90], [734, 90], [734, 220], [165, 220]]},
+        {"text": "图书馆阅览室", "score": 0.9996, "angle": 0, "box": [[254, 275], [644, 275], [644, 344], [254, 344]]}
+      ]
+    },
+    "single-line.png": {
+      "width": 620, "height": 60,
+      "text": "Invoice No. 2025-0417",
+      "lines": [
+        {"text": "Invoice No. 2025-0417", "score": 0.998, "angle": 0, "box": [[8, 18], [403, 18], [403, 53], [8, 53]]}
+      ]
+    },
+    "transparent.png": {
+      "width": 700, "height": 160,
+      "text": "Transparent background",
+      "lines": [
+        {"text": "Transparent background", "score": 0.9999, "angle": 0, "box": [[39, 52], [593, 52], [593, 109], [39, 109]]}
+      ]
+    },
+    "two-columns.png": {
+      "width": 1400, "height": 900,
+      "text": "Two Column Layout\nThe first column begins here\nand continues down the page\nwith several lines of text\nbefore the reader moves on.\nThe second column follows\nonly after the first one is\ncomplete, as a person would\nnaturally read this page.\nPage 1 of 1",
+      "lines": [
+        {"text": "Two Column Layout", "score": 1.0, "angle": 0, "box": [[432, 61], [968, 68], [967, 126], [431, 119]]},
+        {"text": "The first column begins here", "score": 0.9854, "angle": 0, "box": [[67, 227], [572, 229], [572, 273], [67, 271]]},
+        {"text": "and continues down the page", "score": 0.988, "angle": 0, "box": [[67, 336], [594, 341], [593, 385], [67, 381]]},
+        {"text": "with several lines of text", "score": 0.9999, "angle": 0, "box": [[69, 450], [496, 450], [496, 491], [69, 491]]},
+        {"text": "before the reader moves on.", "score": 1.0, "angle": 0, "box": [[68, 558], [567, 561], [567, 602], [68, 600]]},
+        {"text": "The second column follows", "score": 0.9855, "angle": 0, "box": [[758, 228], [1241, 228], [1241, 272], [758, 272]]},
+        {"text": "only after the first one is", "score": 0.9999, "angle": 0, "box": [[758, 340], [1189, 337], [1189, 382], [758, 384]]},
+        {"text": "complete, as a person would", "score": 0.9978, "angle": 0, "box": [[757, 450], [1264, 448], [1264, 492], [757, 494]]},
+        {"text": "naturally read this page.", "score": 0.9993, "angle": 0, "box": [[758, 560], [1185, 560], [1185, 605], [758, 605]]},
+        {"text": "Page 1 of 1", "score": 0.9664, "angle": 0, "box": [[615, 785], [784, 785], [784, 828], [615, 828]]}
+      ]
+    }
+  }
+}

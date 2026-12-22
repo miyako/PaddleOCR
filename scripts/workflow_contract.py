@@ -142,6 +142,16 @@ def yaml_document(path):
     return value
 
 
+OCR_INPUTS = "./.github/actions/ocr-inputs"
+
+
+def ocr_inputs(step, sdk=False, condition=None):
+    """The one local action: pinned models and, for native builds, the static SDK."""
+    return ({key: value for key, value in step.items() if key != "name"}
+            == {"uses": OCR_INPUTS, **({"with": {"sdk": "true"}} if sdk else {}),
+                **({"if": condition} if condition else {})})
+
+
 CANARY_NAME = "Windows signing canary"
 CANARY_SIGNER_SHA = "8c4ca99b3b7b373683a15901226d9bc28b86f972"
 CANARY_ACTIONS = {
@@ -150,10 +160,7 @@ CANARY_ACTIONS = {
     "upload": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
     "download": "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
 }
-# The canary is inherited verbatim, so its four guard values are checked for
-# shape only. A destination must still replace them with its own identity (and
-# the CLI name) before enrollment, and add its own central allowlist entry;
-# until then every job is skipped. The evidence check reads the repository
+# The four guard values are checked for shape only. The evidence check reads the repository
 # identity from the workflow environment, so a destination never has to edit
 # identity literals inside the verification script.
 CANARY_GUARD = re.compile(
@@ -184,24 +191,26 @@ def canary_workflow(document):
         for step in job.get("steps", []):
             require("continue-on-error" not in step, "canary failure bypass prohibited")
     require(build.get("needs") is None and build.get("runs-on") == "windows-2022"
-            and build.get("timeout-minutes") == 20
+            and build.get("timeout-minutes") == 350
             and build.get("permissions") == {"contents": "read"}
             and build.get("outputs") == {
                 "artifact-id": "${{ steps.unsigned.outputs.artifact-id }}",
                 "artifact-digest": "${{ steps.unsigned.outputs.artifact-digest }}"},
             "canary build job shape changed")
     build_steps = build.get("steps") or []
-    require(len(build_steps) == 4
-            and build_steps[0].get("uses") == CANARY_ACTIONS["checkout"]
-            and build_steps[0].get("with") == {"persist-credentials": False}
-            and build_steps[1].get("uses") == CANARY_ACTIONS["python"]
-            and build_steps[2].get("env") == {"GITHUB_REPOSITORY": "${{ github.repository }}"}
-            and build_steps[3].get("id") == "unsigned"
-            and build_steps[3].get("uses") == CANARY_ACTIONS["upload"],
+    require(len(build_steps) == 6
+            and build_steps[0].get("run") == "git config --global core.autocrlf false"
+            and build_steps[1].get("uses") == CANARY_ACTIONS["checkout"]
+            and build_steps[1].get("with") == {"persist-credentials": False}
+            and build_steps[2].get("uses") == CANARY_ACTIONS["python"]
+            and ocr_inputs(build_steps[3], sdk=True)
+            and build_steps[4].get("env") == {"GITHUB_REPOSITORY": "${{ github.repository }}"}
+            and build_steps[5].get("id") == "unsigned"
+            and build_steps[5].get("uses") == CANARY_ACTIONS["upload"],
             "canary must build one unsigned native executable with pinned actions")
-    invocation(build_steps[2], "python scripts/build_cli.py --target windows-x64",
+    invocation(build_steps[4], "python scripts/build_cli.py --target windows-x64",
                "canary unsigned build")
-    upload = build_steps[3].get("with") or {}
+    upload = build_steps[5].get("with") or {}
     executable = PurePosixPath(str(upload.get("path", "")))
     require(upload == {
         "name": "windows-unsigned-${{ github.run_id }}-${{ github.run_attempt }}",
@@ -465,7 +474,7 @@ def validate(root=ROOT):
                 "GITHUB_TOKEN": "${{ github.token }}"},
             "Windows verification must handle only signed success or policy-disabled skip")
     verify_steps = verify_job["steps"]
-    require(len(verify_steps) == 8
+    require(len(verify_steps) == 9
             and verify_steps[0].get("run") == "git config --global core.autocrlf false"
             and verify_steps[1].get("uses") == "actions/checkout@v4"
             and verify_steps[1].get("with") == {"ref": "${{ needs.preflight.outputs.source_sha }}",
@@ -479,13 +488,14 @@ def validate(root=ROOT):
                 "artifact-ids": "${{ needs.windows_sign.outputs.signed-artifact-id }}",
                 "path": "build/central-signed",
                 "merge-multiple": True}
-            and verify_steps[5].get("if") == "needs.preflight.outputs.windows_signing == 'false'"
-            and verify_steps[5].get("run") == "python scripts/windows_signing.py finalize"
-            and verify_steps[6].get("if") == "needs.preflight.outputs.windows_signing == 'true'"
-            and verify_steps[6].get("run") ==
+            and ocr_inputs(verify_steps[5])
+            and verify_steps[6].get("if") == "needs.preflight.outputs.windows_signing == 'false'"
+            and verify_steps[6].get("run") == "python scripts/windows_signing.py finalize"
+            and verify_steps[7].get("if") == "needs.preflight.outputs.windows_signing == 'true'"
+            and verify_steps[7].get("run") ==
             "python scripts/windows_signing.py finalize --signed-artifact build/central-signed"
-            and verify_steps[7].get("uses") == "actions/upload-artifact@v4"
-            and verify_steps[7].get("with") == {
+            and verify_steps[8].get("uses") == "actions/upload-artifact@v4"
+            and verify_steps[8].get("with") == {
                 "name": "cli-windows-release", "path": "build/windows-x64/*",
                 "if-no-files-found": "error", "retention-days": 7},
             "Windows verification must produce the exact manifest-bound native artifact")
@@ -551,6 +561,15 @@ def validate(root=ROOT):
             and native_job.get("strategy") == {
                 "fail-fast": False, "matrix": "${{ fromJSON(needs.configuration.outputs.matrix) }}"},
             "native jobs must consume the configured target matrix")
+    def provided(job, needle, **expected):
+        """Models/SDK come from the one local action, before the step that needs them."""
+        found = [index for index, step in enumerate(job["steps"]) if step.get("uses") == OCR_INPUTS]
+        require(len(found) == 1 and ocr_inputs(job["steps"][found[0]], **expected)
+                and found[0] < command(job, needle)[0], "OCR inputs must precede " + needle)
+
+    provided(native_job, "test_cli.py", sdk=True, condition="matrix.target != 'macos-x64'")
+    provided(ci["jobs"]["assembly"], "ci_config.py assemble")
+    provided(compile_job, "ci_config.py download-tool4d")
     command(native_job, "test_cli.py")
     command(native_job, "scripts/build_cli.py")
     command(ci["jobs"]["assembly"], "ci_config.py assemble")
@@ -608,6 +627,10 @@ def validate(root=ROOT):
     if (root / "release-policy.json").exists():
         regular(root, "release-policy.json")
     regular(root, "tooling/requirements-workflow.txt")
+    action = yaml_document(regular(root, OCR_INPUTS + "/action.yml"))
+    require(action.get("runs", {}).get("using") == "composite"
+            and "secrets." not in json.dumps(action) and "github.token" not in json.dumps(action),
+            "the OCR inputs action must stay a credential-free composite")
     return {"schema": 1, "profile": "cli-universal-v1", "status": "passed"}
 
 

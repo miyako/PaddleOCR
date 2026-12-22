@@ -73,7 +73,8 @@ def accept(root, repository, tool4d, cross=False):
             probe = subprocess.run(["arch", "-x86_64", "/usr/bin/true"], capture_output=True)
             if probe.returncode == 0:
                 step("cli_rosetta", lambda: smoke_test(root / "build/macos-x64" / config["cli"],
-                     config["version"], root / "tests/cli-contract.json", prefix=("arch", "-x86_64")))
+                     config["version"], root / "tests/cli-contract.json", prefix=("arch", "-x86_64"),
+                     target="macos-x64", root=root))
             else:
                 report["steps"]["cli_rosetta"]["reason"] = "Rosetta unavailable: " + probe.stderr.decode("utf-8", errors="replace")
         # Existing manifests are accepted only when bound to current source and commit.

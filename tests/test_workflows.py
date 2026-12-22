@@ -19,7 +19,7 @@ class WorkflowTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
-        for directory in (".github/workflows", "scripts", "tooling"):
+        for directory in (".github", "scripts", "tooling"):
             shutil.copytree(ROOT / directory, self.root / directory)
         for name in ("workflow-contract.json", "release-policy.json"):
             shutil.copy2(ROOT / name, self.root / name)
@@ -243,6 +243,25 @@ class WorkflowTests(unittest.TestCase):
         path.write_text(original, encoding="utf-8")
         self.assertEqual(workflow_contract.validate(self.root)["status"], "passed")
 
+    def test_models_and_sdk_are_provided_before_they_are_needed(self):
+        action = "./.github/actions/ocr-inputs"
+        def drop(job):
+            job["steps"] = [step for step in job["steps"] if step.get("uses") != action]
+        def late(job):
+            step = next(step for step in job["steps"] if step.get("uses") == action)
+            job["steps"].remove(step)
+            job["steps"].append(step)
+        for name, job in (("ci", "native"), ("ci", "assembly"), ("build", "windows_verify"),
+                          ("build", "compile"), ("windows-signing", "build")):
+            path = self.root / ".github/workflows" / (name + ".yml")
+            original = path.read_text(encoding="utf-8")
+            for change in (drop, late):
+                with self.subTest(workflow=name, job=job, change=change.__name__):
+                    self.mutate(name, lambda d: change(d["jobs"][job]))
+                    with self.assertRaises(ValueError):
+                        workflow_contract.validate(self.root)
+                    path.write_text(original, encoding="utf-8")
+
     def test_signing_canary_is_pinned_to_the_central_workflow(self):
         cases = (
             ("name", lambda d: d.update(name="Ad-hoc signing")),
@@ -256,8 +275,8 @@ class WorkflowTests(unittest.TestCase):
                 permissions={"contents": "read", "actions": "read"})),
             ("provenance", lambda d: d["jobs"]["sign"]["with"].update(
                 **{"unsigned-artifact-digest": "sha256:unverified"})),
-            ("raw", lambda d: d["jobs"]["build"]["steps"][3]["with"].update(name="windows-unsigned")),
-            ("build_cli.py", lambda d: d["jobs"]["build"]["steps"][2].update(
+            ("raw", lambda d: d["jobs"]["build"]["steps"][5]["with"].update(name="windows-unsigned")),
+            ("build_cli.py", lambda d: d["jobs"]["build"]["steps"][4].update(
                 run="python scripts/build_cli.py --target macos-arm64")),
             ("flatten", lambda d: d["jobs"]["verify"]["steps"][1]["with"].pop("merge-multiple")),
             ("artifact", lambda d: d["jobs"]["verify"]["steps"][1]["with"].update(
