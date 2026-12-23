@@ -24,7 +24,8 @@ End if
 * Synchronous calls, or asynchronous ones with a callback
 * The models stay loaded between calls
 
-**Status:** 0.1.0 has not been published yet. See [platform status](#platforms).
+**Status:** [0.1.0](https://github.com/miyako/PaddleOCR/releases/tag/0.1.0) is
+released, signed for macOS and Windows. See [platform status](#platforms).
 
 ## Install
 
@@ -84,7 +85,7 @@ None of the models reads Korean, Cyrillic, Arabic or Thai.
 | Platform | OCR | Tested |
 | --- | --- | --- |
 | macOS 13 or later, Apple silicon | Yes | CLI and 4D 20.7 (tool4d) |
-| Windows x64, processor with AVX2 | Yes | Not yet: the static Windows build has not run |
+| Windows x64, processor with AVX2 | Yes | CLI only; not yet inside 4D |
 | macOS, Intel | No | `unsupported_target` is returned |
 | Windows on ARM | No | |
 

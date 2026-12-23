@@ -3,11 +3,6 @@ title: Install
 description: Add PaddleOCR to a 4D project.
 ---
 
-:::note
-Version 0.1.0 has not been published yet. These steps apply once it is on the
-[releases page](https://github.com/miyako/PaddleOCR/releases).
-:::
-
 ## With the Dependency manager
 
 Add the GitHub dependency `miyako/PaddleOCR`, or edit the host's
@@ -23,7 +18,9 @@ Add the GitHub dependency `miyako/PaddleOCR`, or edit the host's
 
 ## By hand
 
-Unzip the release into the host project's `Components` folder.
+Download `PaddleOCR.zip` from the
+[releases page](https://github.com/miyako/PaddleOCR/releases) and unzip it into
+the host project's `Components` folder.
 
 ## Check it
 
