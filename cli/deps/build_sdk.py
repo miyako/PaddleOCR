@@ -60,6 +60,17 @@ pool2d relu reshape scale shadow_feed shadow_output shape shape64 sigmoid slice 
 swish transfer_layout transpose unsqueeze
 """.split()
 
+# oneDNN (Windows) only: the executor converts layouts by itself, and the fusion
+# passes create a biased transposed convolution and fold batch normalization
+# into convolution weights by running this arithmetic. No model names them.
+ONEDNN_KERNELS = "conv2d_transpose_bias divide onednn_to_paddle_layout sqrt subtract".split()
+
+# What the oneDNN kernels behind KERNELS and the fusion passes call.
+ONEDNN_PRIMITIVES = """
+BATCH_NORMALIZATION BINARY CONCAT CONVOLUTION DECONVOLUTION ELTWISE INNER_PRODUCT LAYER_NORMALIZATION MATMUL
+POOLING REDUCTION REORDER RESAMPLING SOFTMAX SUM
+""".split()
+
 OPENCV_OPTIONS = {
     "CMAKE_BUILD_TYPE": "Release", "BUILD_LIST": "core,imgproc,imgcodecs", "BUILD_SHARED_LIBS": "OFF",
     "BUILD_WITH_STATIC_CRT": "ON", "CV_TRACE": "OFF",
@@ -175,6 +186,19 @@ def patch_paddle(source):
                "    cc_library(\n      dynload_common static\n      SRCS ${DYNLOAD_COMMON_SRCS}\n      DEPS warpctc)\n",
                "    cc_library(\n      dynload_common static\n      SRCS ${DYNLOAD_COMMON_SRCS}\n      DEPS warpctc)\n"
                "    add_dependencies(dynload_common extern_dirent)\n")
+    # A debugging message left in every mean; output belongs to the CLI's protocol.
+    substitute(source / "paddle/phi/kernels/reduce_kernel_impl.cc",
+               '  std::cout << "ReduceMeanCheckIfOneDNNSupport" << std::endl;\n', "")
+    # The oneDNN executor cannot read the scale of a resize, a list of doubles.
+    substitute(source / "paddle/fluid/framework/new_executor/instruction/onednn/onednn_instruction.cc",
+               '  } else if (attr_type_name == "pir::ArrayAttribute<pir::FloatAttribute>") {\n',
+               '  } else if (attr_type_name == "pir::ArrayAttribute<pir::DoubleAttribute>") {\n'
+               "    std::vector<double> vec_res;\n"
+               "    for (const auto& item : attr.dyn_cast<pir::ArrayAttribute>().AsVector()) {\n"
+               "      vec_res.push_back(item.dyn_cast<pir::DoubleAttribute>().data());\n"
+               "    }\n"
+               "    return vec_res;\n"
+               '  } else if (attr_type_name == "pir::ArrayAttribute<pir::FloatAttribute>") {\n')
     external = source / "cmake/external"
     substitute(external / "openblas.cmake", "-DBUILD_SHARED_LIBS=ON", "-DBUILD_SHARED_LIBS=OFF")
     onednn = external / "onednn.cmake"
@@ -186,7 +210,16 @@ def patch_paddle(source):
                "             -DDNNL_LIBRARY_TYPE=STATIC\n"
                "             -DDNNL_CPU_RUNTIME=SEQ\n"
                "             -DDNNL_GPU_RUNTIME=NONE\n"
-               "             -DONEDNN_BUILD_GRAPH=OFF\n")
+               "             -DONEDNN_BUILD_GRAPH=OFF\n"
+               # Training code and unused primitives would exceed the signing limit.
+               "             -DONEDNN_ENABLE_WORKLOAD=INFERENCE\n"
+               f"             -DONEDNN_ENABLE_PRIMITIVE={'|'.join(ONEDNN_PRIMITIVES)}\n")
+    substitute(onednn, "  PREFIX ${ONEDNN_PREFIX_DIR}\n", "  PREFIX ${ONEDNN_PREFIX_DIR}\n  LIST_SEPARATOR |\n")
+    # Upstream drops /O2 here, which leaves oneDNN unoptimized and much larger.
+    for flag in ("CFLAG_RELEASE", "CXXFLAG_RELEASE"):
+        variable = "CMAKE_" + flag.replace("FLAG", "_FLAGS")
+        substitute(onednn, f'string(REPLACE "/O2 " "" ONEDNN_{flag} "${{{variable}}}")',
+                   f'set(ONEDNN_{flag} "${{{variable}}}")')
     substitute(onednn, 'set(BUILD_BYPRODUCTS_ARGS "")', "set(BUILD_BYPRODUCTS_ARGS ${ONEDNN_LIB})")
     text = onednn.read_text(encoding="utf-8")
     text, count = re.subn(r"if\(WIN32\)\n  set\(ONEDNN_SHARED_LIB .*?\nelse\(\)\n",
@@ -201,7 +234,8 @@ def kernel_list(source):
     """Registering a kernel is what keeps it linked; register only what can run."""
     names = set(KERNELS)
     if WINDOWS:
-        # Kernels introduced by the oneDNN fusion passes.
+        names.update(ONEDNN_KERNELS)
+        # Fused kernels, also introduced by those passes.
         for path in (source / "paddle/phi/kernels/fusion/onednn").glob("*.cc"):
             names.update(re.findall(r"PD_REGISTER_KERNEL\(\s*(\w+)", path.read_text(encoding="utf-8")))
     return ";".join(sorted(names))
@@ -210,6 +244,14 @@ def kernel_list(source):
 def configure(source, build, options, env):
     run("cmake", "-S", source, "-B", build, "-G", "Ninja",
         *(f"-D{key}={value}" for key, value in options.items()), env=env)
+
+
+def check_onednn(build):
+    """A primitive that is left out fails only at run time, so compare what oneDNN was given."""
+    cache = next((build / "third_party/onednn").rglob("CMakeCache.txt")).read_text(encoding="utf-8")
+    enabled = re.search(r"^DNNL_ENABLE_PRIMITIVE:STRING=(.*)$", cache, re.M).group(1)
+    if enabled.split(";") != ONEDNN_PRIMITIVES:
+        raise SystemExit(f"oneDNN was configured with other primitives: {enabled}")
 
 
 def build_paddle(work, jobs, env):
@@ -230,6 +272,8 @@ def build_paddle(work, jobs, env):
                               "KERNEL_LIST": kernel_list(source)}, env)
     # A build takes hours: report every error of a run, not only the first.
     run("ninja", "-C", build, "-j", jobs, "-k", "0", "paddle_inference", env=env)
+    if WINDOWS:
+        check_onednn(build)
     return source, build
 
 
