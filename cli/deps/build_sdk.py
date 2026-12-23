@@ -186,6 +186,9 @@ def patch_paddle(source):
                "    cc_library(\n      dynload_common static\n      SRCS ${DYNLOAD_COMMON_SRCS}\n      DEPS warpctc)\n",
                "    cc_library(\n      dynload_common static\n      SRCS ${DYNLOAD_COMMON_SRCS}\n      DEPS warpctc)\n"
                "    add_dependencies(dynload_common extern_dirent)\n")
+    # A debugging message left in every mean; output belongs to the CLI's protocol.
+    substitute(source / "paddle/phi/kernels/reduce_kernel_impl.cc",
+               '  std::cout << "ReduceMeanCheckIfOneDNNSupport" << std::endl;\n', "")
     # The oneDNN executor cannot read the scale of a resize, a list of doubles.
     substitute(source / "paddle/fluid/framework/new_executor/instruction/onednn/onednn_instruction.cc",
                '  } else if (attr_type_name == "pir::ArrayAttribute<pir::FloatAttribute>") {\n',
