@@ -107,7 +107,7 @@ jobs:
   assembly:
     needs: [configuration, native]
     if: needs.configuration.outputs.initialized == 'true'
-    runs-on: macos-26
+    runs-on: paddleocr-mac
     steps:
       - uses: actions/checkout@v4
         with:
