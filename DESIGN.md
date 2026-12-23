@@ -1,6 +1,6 @@
 # paddleocr-4d — Design and Implementation Specification
 
-**Status:** Implemented on macOS arm64; Windows x64 not yet built (see §14)  
+**Status:** 0.1.0 released for macOS arm64 and Windows x64; 4D itself is tested on macOS arm64 only (see §14)  
 **Specification version:** 0.3.0  
 **Protocol version:** 1  
 **Component type:** CLI-backed 4D component (not a native 4D plug-in)  
@@ -794,15 +794,15 @@ Answers apply to the revisions in `cli/deps/upstream.json`. "arm64" means macOS 
 |---|---|---|
 | V-1 | Answered | Paddle 3.4.0 loads all PP-OCRv6 tiers in the new IR format (`inference.json`). Build flags are in `cli/deps/build_sdk.py`; the archive inventory is written to `build/sdk/sdk.json`. |
 | V-2 | Answered, arm64 | Yes. `otool -L` lists only Accelerate, libc++ and libSystem. The executable is 102 MB, after registering only the kernels OCR needs and stripping exports (168 MB before). |
-| V-3 | **Open** | The plan is in `build_sdk.py`: `/MT`, OpenBLAS and oneDNN as static libraries, oneDNN without OpenMP because MSVC provides that only as a DLL. It has not been run on Windows. If it fails, §2 applies: stop and revise. |
+| V-3 | Answered | Yes: `/MT`, with OpenBLAS and oneDNN as static libraries and no additional DLLs, checked by a test. oneDNN runs without OpenMP because MSVC provides that only as a DLL, and contains only the primitives in use. The signed executable is 131.5 MB; the signing service accepts up to 134.2 MB (128 MiB). |
 | V-4 | Answered | The upstream C++ interface (`deploy/cpp_infer/src/api`) takes file paths only and returns objects that can print or save themselves, not result fields. The CLI calls Paddle Inference directly and contains its own pre- and postprocessing, with the detection part derived from PaddleOCR. |
 | V-5 | Answered | The recognizer's `inference.yml` embeds its dictionary. Tiny: 49 languages, no kana. Small and medium: 50, including Japanese. None has Hangul, Cyrillic, Arabic or Thai. |
-| V-6 | Answered, arm64 | Minimum macOS 13.0, checked in the binary (`LC_BUILD_VERSION`). Windows 10 1809 and AVX2 remain the stated baseline and are untested. |
+| V-6 | Partly | Minimum macOS 13.0, checked in the binary (`LC_BUILD_VERSION`). On Windows the CLI is tested on Windows Server 2022 only; the stated baseline, Windows 10 1809 with AVX2, is untested. |
 | V-7 | Answered, arm64 | OpenCV applies EXIF orientation when decoding; `exif-rotated.jpg` covers it. |
 | V-8 | Answered, arm64 | The first request costs about 5 % more than later ones, so there is no warmup. The oneDNN shape cache is limited to 10 entries; its effect is unmeasured. |
 | V-9 | Answered, arm64 | None: all tiers run in a sandbox that denies file writes and network access. A registry path that leaves the model folder is refused with `model_missing`. |
 | V-10 | Answered, arm64 | Yes: every tier runs detection and recognition in the release build's contract vectors and tests. |
-| V-11 | Partly | The macOS executable runs under the hardened runtime without entitlements (ad-hoc signature); Developer ID signing and notarization have not been run. Windows signing uses `miyako/4d-windows-signing`, which accepts files up to 128 MiB, and needs an entry in its policy. |
+| V-11 | Answered | The macOS executable runs under the hardened runtime without entitlements; 0.1.0 is signed with a Developer ID and notarized. The Windows executable is signed through `miyako/4d-windows-signing`, which accepts files up to 128 MiB. |
 | V-12 | Answered | All of them, without rebuilding anything. Only the model and thread count are fixed per process. |
 
 No implementation should silently ignore a documented option because the upstream API cannot apply it per request. Either implement it, reject it, or revise the contract with evidence.
