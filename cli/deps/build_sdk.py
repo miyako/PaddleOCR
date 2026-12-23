@@ -210,7 +210,8 @@ def patch_paddle(source):
                "             -DONEDNN_BUILD_GRAPH=OFF\n"
                # Training code and unused primitives would exceed the signing limit.
                "             -DONEDNN_ENABLE_WORKLOAD=INFERENCE\n"
-               f"             -DONEDNN_ENABLE_PRIMITIVE={'$<SEMICOLON>'.join(ONEDNN_PRIMITIVES)}\n")
+               f"             -DONEDNN_ENABLE_PRIMITIVE={'|'.join(ONEDNN_PRIMITIVES)}\n")
+    substitute(onednn, "  PREFIX ${ONEDNN_PREFIX_DIR}\n", "  PREFIX ${ONEDNN_PREFIX_DIR}\n  LIST_SEPARATOR |\n")
     # Upstream drops /O2 here, which leaves oneDNN unoptimized and much larger.
     for flag in ("CFLAG_RELEASE", "CXXFLAG_RELEASE"):
         variable = "CMAKE_" + flag.replace("FLAG", "_FLAGS")
@@ -242,6 +243,14 @@ def configure(source, build, options, env):
         *(f"-D{key}={value}" for key, value in options.items()), env=env)
 
 
+def check_onednn(build):
+    """A primitive that is left out fails only at run time, so compare what oneDNN was given."""
+    cache = next((build / "third_party/onednn").rglob("CMakeCache.txt")).read_text(encoding="utf-8")
+    enabled = re.search(r"^DNNL_ENABLE_PRIMITIVE:STRING=(.*)$", cache, re.M).group(1)
+    if enabled.split(";") != ONEDNN_PRIMITIVES:
+        raise SystemExit(f"oneDNN was configured with other primitives: {enabled}")
+
+
 def build_paddle(work, jobs, env):
     source, build = work / "paddle", work / "paddle-build"
     checkout("paddle", source)
@@ -260,6 +269,8 @@ def build_paddle(work, jobs, env):
                               "KERNEL_LIST": kernel_list(source)}, env)
     # A build takes hours: report every error of a run, not only the first.
     run("ninja", "-C", build, "-j", jobs, "-k", "0", "paddle_inference", env=env)
+    if WINDOWS:
+        check_onednn(build)
     return source, build
 
 

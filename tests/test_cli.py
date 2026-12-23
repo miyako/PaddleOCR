@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import tempfile
 import threading
+import time
 import unittest
 
 
@@ -25,6 +26,17 @@ scratch = None
 executable = None
 
 
+def remove(folder):
+    """Windows releases the executable shortly after its last process has ended."""
+    for remaining in reversed(range(20)):
+        try:
+            return folder.cleanup()
+        except PermissionError:
+            if not remaining:
+                raise
+            time.sleep(0.5)
+
+
 def setUpModule():
     """Build the CLI from a copy of its sources, in a path with spaces and Japanese."""
     global scratch, executable
@@ -36,7 +48,7 @@ def setUpModule():
     if not STUB and not (MODELS / "models.json").is_file():
         raise RuntimeError("models are missing; run scripts/fetch_models.py")
     folder = tempfile.TemporaryDirectory(prefix=".cli-test 日本語 ", dir=Path(__file__).parent)
-    unittest.addModuleCleanup(folder.cleanup)
+    unittest.addModuleCleanup(remove, folder)
     scratch = Path(folder.name)
     name = CONFIG["cli"] + (".exe" if os.name == "nt" else "")
     executable = scratch / "bin with spaces" / name
