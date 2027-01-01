@@ -106,7 +106,7 @@ paddle-ocr scan.png --to json --model-dir path/to/models
 | `paddle-ocr IMAGE` | Text; `--to json` or `--to jsonl` for positions and scores |
 | `paddle-ocr serve` | JSON lines on stdin and stdout, for the component |
 | `paddle-ocr --capabilities` | Models, languages, options and limits |
-| `paddle-ocr --version` | `{"protocol":1,"version":"0.1.0"}` |
+| `paddle-ocr --version` | `{"protocol":1,"version":"21.0.0"}` |
 
 `paddle-ocr --help` lists the options. [DESIGN.md](DESIGN.md) specifies the
 protocol and records the measurements behind the defaults.
@@ -129,8 +129,8 @@ acceptance follow [AGENTS.md](AGENTS.md).
 
 ### Releases
 
-**Bump version** changes the source version, **CI** builds and tests, and
-**Build** on `main` publishes. [release-policy.json](release-policy.json)
+**CI** builds and tests, and combined **Build** on `main` bumps, synchronizes,
+validates and publishes the prepared source. [release-policy.json](release-policy.json)
 requires every release to be signed: the macOS program and disk image with a
 Developer ID and Apple notarization, the Windows program through
 [4d-windows-signing](https://github.com/miyako/4d-windows-signing). **Windows
@@ -158,3 +158,23 @@ which expects tags such as `20.2.3` or `20R3.2`.
 This project is [MIT licensed](LICENSE). Paddle Inference, PaddleOCR, PP-OCRv6
 and OpenCV are under Apache 2.0. All notices are in the component's
 `Resources/licenses` folder.
+
+
+## Component package layout and releases
+
+The authoritative component version is stored in the root `Info.plist` and is
+synchronized with `package.json`, `template.json`, CLI metadata, documentation
+and host contracts. Release archives contain `<repository>.4dbase/Contents/`
+with `Contents/Info.plist` and the component resources under `Contents/`.
+
+For tool4d 20.8 host acceptance only, `scripts/test_4d.py` stages a temporary
+exact-byte runtime view with the archived `.4DZ`, `Resources`, and `Libraries`
+adjacent to one another. This view is test-only and is never substituted for the
+strict `Contents/`-based release ZIP.
+
+Run **Build** on `main` with the optional semantic `mode` input (patch is the
+default). One dispatch bumps and synchronizes the plist and other version
+surfaces, commits the prepared source, validates that exact commit, and uses
+the bumped version as the prefix-free tag. The former standalone version-bump
+workflow is no longer used. Existing tags, releases and signing policy entries
+are not rewritten.
