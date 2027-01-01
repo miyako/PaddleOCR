@@ -1,6 +1,6 @@
 {
   "name": "PaddleOCR",
-  "version": "21.0.0",
+  "version": "21.0.1",
   "private": true,
   "description": "Offline multilingual OCR with PP-OCRv6 and Paddle Inference",
   "license": "MIT",

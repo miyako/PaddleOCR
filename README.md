@@ -106,7 +106,7 @@ paddle-ocr scan.png --to json --model-dir path/to/models
 | `paddle-ocr IMAGE` | Text; `--to json` or `--to jsonl` for positions and scores |
 | `paddle-ocr serve` | JSON lines on stdin and stdout, for the component |
 | `paddle-ocr --capabilities` | Models, languages, options and limits |
-| `paddle-ocr --version` | `{"protocol":1,"version":"21.0.0"}` |
+| `paddle-ocr --version` | `{"protocol":1,"version":"21.0.1"}` |
 
 `paddle-ocr --help` lists the options. [DESIGN.md](DESIGN.md) specifies the
 protocol and records the measurements behind the defaults.
