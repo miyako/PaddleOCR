@@ -782,7 +782,7 @@ Packaging tests verify template-compatible component layout, model and license i
 4. Produce deterministic archive, checksums, provenance, and per-platform test report.
 5. Release only after packaged binaries pass linkage and real-host smoke tests.
 
-CI should follow the template's small workflow surface (Build, Bump version, CI) where compatible. Platform jobs must build natively; a platform not tested is reported `not_run`, never implied to have passed.
+CI should follow the template's small workflow surface (Build, CI) where compatible. Platform jobs must build natively; a platform not tested is reported `not_run`, never implied to have passed.
 
 ---
 
