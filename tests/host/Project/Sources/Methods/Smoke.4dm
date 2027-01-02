@@ -7,7 +7,7 @@ var $requestFile; $statusFile : 4D.File
 var $renamedExecutable : 4D.File
 var $cases; $chunks : Collection
 var $ocr; $other; $job : Object
-var $images : 4D.Folder
+var $images; $models : 4D.Folder
 var $image : 4D.File
 var $picture : Picture
 var $blob; $chunk : Blob
@@ -59,11 +59,17 @@ Host_step("feature cases")
 If ($request.expectCompiled#$report.compiled)
 	$report.success:=False
 End if
+// tool4d 20.8 is staged with the compiled .4DZ, Resources and Libraries
+// adjacent under Components/, while the source component stays in its .4dbase.
+$models:=Folder("/PACKAGE").folder("Components").folder("PaddleOCR.4dbase").folder("Resources").folder("models")
+If ($report.compiled)
+	$models:=Folder("/PACKAGE").folder("Components").folder("Resources").folder("models")
+End if
 // Each case is the one-shot CLI's own envelope; its value comes from the
 // persistent server, so the contract compares both paths with one golden text.
 For each ($name; New collection("receipt-ja.png"; "letter-en.png"; "sign-zh.png"; "rotated-180.png"; "exif-rotated.jpg"; "single-line.png"))
 	$image:=$images.file($name)
-	$result:=cs.paddleocr._CLI.new("paddle-ocr"; $target).execute(New collection($image; "--model-dir"; Folder("/PACKAGE").folder("Components").folder("PaddleOCR.4dbase").folder("Resources").folder("models")))
+	$result:=cs.paddleocr._CLI.new("paddle-ocr"; $target).execute(New collection($image; "--model-dir"; $models))
 	$job:=$tool.recognizeFile($image)
 	If ($result.ok & $job.ok)
 		$result.value:=New object("text"; $job.value.text; "width"; $job.value.width; "height"; $job.value.height; "lines"; $job.value.lines.length)
@@ -237,7 +243,7 @@ If ($report.missingArguments.ok | ($report.missingArguments.error.code#"invalid_
 	$report.success:=False
 End if
 Host_step("Folder argument")
-$report.folderArgument:=cs.paddleocr._CLI.new("paddle-ocr"; $target).execute(New collection("verify"; "--model"; "tiny"; "--model-dir"; Folder("/PACKAGE").folder("Components").folder("PaddleOCR.4dbase").folder("Resources").folder("models")))
+$report.folderArgument:=cs.paddleocr._CLI.new("paddle-ocr"; $target).execute(New collection("verify"; "--model"; "tiny"; "--model-dir"; $models))
 If (Not($report.folderArgument.ok))
 	$report.success:=False
 End if
