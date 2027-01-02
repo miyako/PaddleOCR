@@ -18,7 +18,7 @@ CORPUS = ROOT / "tests/corpus"
 CONFIG = json.loads((ROOT / "template.json").read_text(encoding="utf-8"))
 MODELS = ROOT / "component" / CONFIG["repository"] / "Resources/models"
 EXPECTED = json.loads((CORPUS / "expected.json").read_text(encoding="utf-8"))["images"]
-VERSION = b'{"protocol":1,"version":"21.0.1"}\n'
+VERSION = b'{"protocol":1,"version":"21.0.2"}\n'
 # macOS x86_64 ships an identifying stub; see DESIGN.md section 2.
 STUB = platform.system() == "Darwin" and platform.machine() == "x86_64"
 SCORE_TOLERANCE = 0.05

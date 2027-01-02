@@ -6,6 +6,6 @@
   "cli": "paddle-ocr",
   "language": "cpp",
   "feature": "Offline multilingual OCR with PP-OCRv6 and Paddle Inference",
-  "version": "21.0.1",
+  "version": "21.0.2",
   "feature_class": "OCR"
 }

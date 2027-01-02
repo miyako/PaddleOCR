@@ -113,7 +113,7 @@ Requests of one instance run one at a time, in the order they were made.
 | `status()` | `{state; model; pid; queued}`; `state` is `idle`, `starting`, `ready`, `busy` or `dead` |
 | `terminate({seconds})` | Stops the process and cancels its jobs; waits up to 10 seconds by default |
 | `terminateAll({seconds})` | The same for every instance |
-| `version()` | `value` is `{"protocol":1,"version":"21.0.1"}` |
+| `version()` | `value` is `{"protocol":1,"version":"21.0.2"}` |
 | `capabilities()` | `value` lists models, languages, options and limits |
 
 `terminate()` may be called at any time, repeatedly, and before first use. The

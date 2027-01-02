@@ -12,7 +12,7 @@
 
 namespace {
 
-constexpr std::string_view kVersion = "21.0.1";
+constexpr std::string_view kVersion = "21.0.2";
 
 int fail(const paddle_ocr::Error& error) {
     paddle_ocr::write_stderr(paddle_ocr::dump(paddle_ocr::error_response({}, error)) + "\n");
